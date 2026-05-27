@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SU-ERP | ศูนย์บริหารจัดการข้อมูลทรัพยากร มหาวิทยาลัยศิลปากร</title>
+    <meta name="description" content="ศูนย์บริหารจัดการข้อมูลทรัพยากร มหาวิทยาลัยศิลปากร (SU-ERP)">
+
+    <link class="rounded-lg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23007469'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='16' font-weight='bold' fill='white' font-family='sans-serif'>SU</text></svg>">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="SU-ERP | ศูนย์บริหารจัดการข้อมูลทรัพยากร มหาวิทยาลัยศิลปากร">
+    <meta property="og:description" content="ขับเคลื่อนมหาวิทยาลัยด้วยข้อมูลและเทคโนโลยี บูรณาการระบบสารสนเทศเพื่อการบริหารจัดการองค์กรอย่างมีประสิทธิภาพ">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=1200&q=80">
+    <meta property="og:locale" content="th_TH">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SU-ERP | มหาวิทยาลัยศิลปากร">
+    <meta name="twitter:description" content="ศูนย์บริหารจัดการข้อมูลทรัพยากร มหาวิทยาลัยศิลปากร (SU-ERP)">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        su: {
+                            base: '#FDFDFC',       // 60% Base
+                            secondary: '#E2E8F0',  // 30% Secondary
+                            accent: '#007469',     // 10% Accent (Viridian)
+                            accentHover: '#005a52',// Accent Hover
+                            text: '#2D3748',       // Special Text
+                            light: '#4A5568'       // Light Text
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <script src="https://unpkg.com/lucide@0.292.0"></script>
+
+    <style>
+        /* นำเข้าฟอนต์ศิลปากร (สำหรับหัวข้อ) */
+        @font-face {
+            font-family: 'Silpakorn';
+            src: url('fonts/SILPAKORN70yr.woff2') format('woff2'),
+                 url('fonts/SILPAKORN70yr.ttf') format('truetype');
+            font-weight: normal; font-style: normal; font-display: swap;
+        }
+
+        /* ฟอนต์เนื้อหาใช้ Noto Sans Thai */
+        body { font-family: 'Noto Sans Thai', sans-serif; background-color: #FDFDFC; color: #2D3748; display: flex; flex-direction: column; min-height: 100vh; }
+        
+        /* บังคับหัวข้อใช้ฟอนต์ Silpakorn */
+        h1, h2, h3, h4, h5, h6, .font-heading { font-family: 'Silpakorn', 'Noto Sans Thai', sans-serif; }
+
+        .bg-hero-pattern { background: linear-gradient(135deg, #FDFDFC 0%, #E2E8F0 100%); }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #E2E8F0; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb { background: #007469; border-radius: 8px; opacity: 0.5; }
+        ::-webkit-scrollbar-thumb:hover { background: #005a52; }
+
+        /* SPA Page Animation */
+        .page-section { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* การตั้งค่าเริ่มต้นของ Mobile Menu (ซ่อนไว้) */
+        #mobile-menu {
+            transition: all 0.3s ease-in-out;
+            max-height: 0;
+            opacity: 0;
+            visibility: hidden;
+            overflow: hidden;
+            background-color: white;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        /* สถานะเมื่อเมนูเปิดออก */
+        #mobile-menu.menu-open {
+            max-height: 100vh;
+            opacity: 1;
+            visibility: visible;
+            padding-bottom: 1.5rem;
+        }
+
+        /* ตกแต่งลิงก์ในเมนูมือถือ */
+        .mobile-link {
+            display: block;
+            padding: 1rem 1.5rem;
+            color: #4A5568;
+            font-weight: 500;
+            border-bottom: 1px solid #F7FAFC;
+            transition: background 0.2s;
+        }
+
+        .mobile-link:hover {
+            background-color: #F8FAFC;
+            color: #007469;
+        }
+
+        .chevron-icon {
+            transition: transform 0.3s ease;
+        }
+
+        /* คลาสสำหรับไอเทมแต่ละรายการในผลการค้นหา */
+        .search-item {
+            display: block;
+            width: 100%;
+            text-align: left;
+            border-bottom: 1px solid #E2E8F0;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .search-item:hover {
+            background-color: rgba(0, 116, 105, 0.05);
+        }
+
+        #search-results::-webkit-scrollbar { width: 6px; }
+        #search-results::-webkit-scrollbar-track { background: transparent; }
+        #search-results::-webkit-scrollbar-thumb { background: #007469; border-radius: 99px; }
+
+        /* สไตล์สำหรับเนื้อหาข่าวเพื่อทดแทน Quill.js CSS */
+        .news-content h2 { font-size: 1.25rem; font-weight: 700; color: #007469; margin-bottom: 1rem; font-family: 'Silpakorn', 'Noto Sans Thai', sans-serif;}
+        .news-content p { margin-bottom: 0.75rem; line-height: 1.6; }
+        .news-content ul { list-style-type: disc; margin-left: 1.5rem; margin-bottom: 1rem; }
+        .news-content li { margin-bottom: 0.25rem; }
+        .news-content strong { font-weight: 700; color: #2D3748; }
+        #modal-image-container img { max-width: 100%; height: auto; border-radius: 0.5rem; margin-bottom: 1rem; }
+    </style>
+</head>
+<body class="text-su-text antialiased overflow-x-hidden bg-su-base">
+
+    <!-- ========================================== -->
+    <!-- 1. NAVBAR -->
+    <!-- ========================================== -->
+    <nav style="background-color: #e2e8f05f;" class="fixed w-full z-50 bg-su-base/95 backdrop-blur-md shadow-sm border-b border-su-secondary transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center">
+                    <a href="#home" class="flex-shrink-0 flex items-center gap-3 hover:opacity-80 transition-opacity">
+                        <div class="w-10 h-10 bg-su-accent rounded-lg flex items-center justify-center text-white font-bold text-xl shadow-md font-heading tracking-wider">SU</div>
+                        <div class="hidden sm:block">
+                            <span data-translate="logo-title" class="font-bold text-lg text-su-text block leading-tight font-heading">ศูนย์บริหารจัดการข้อมูลทรัพยากร</span>
+                            <span data-translate="logo-sub" class="text-md text-su-text block leading-tight font-heading">มหาวิทยาลัยศิลปากร</span>
+                        </div>
+                    </a>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden lg:flex lg:items-center lg:space-x-8">
+                    <a href="#home" data-translate="nav-home" class="nav-link text-su-text hover:text-su-accent font-medium transition-colors">หน้าแรก</a>
+                    <a href="#news" data-translate="nav-news" class="nav-link text-su-text hover:text-su-accent font-medium transition-colors">ข่าวสารและประชาสัมพันธ์</a>
+                    <a href="#services" data-translate="nav-services" class="nav-link text-su-text hover:text-su-accent font-medium transition-colors">ระบบสารสนเทศ</a>
+
+                    <!-- Mega Menu: เกี่ยวกับหน่วยงาน -->
+                    <div class="relative group">
+                        <a href="#about" data-translate="nav-about" class="nav-link text-su-text hover:text-su-accent font-medium transition-colors flex items-center gap-1 py-4">
+                            เกี่ยวกับหน่วยงาน <i data-lucide="chevron-down" class="w-4 h-4 mt-0.5 transition-transform group-hover:rotate-180"></i>
+                        </a>
+                        
+                        <div class="absolute left-1/2 -translate-x-1/2 top-full mt-[-0.5rem] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
+                            <div class="w-[500px] bg-white rounded-xl shadow-lg border border-su-secondary overflow-hidden transform origin-top group-hover:translate-y-0 translate-y-2 transition-transform duration-300">
+                                <div class="p-6 grid grid-cols-2 gap-6">
+                                    
+                                    <!-- คอลัมน์ที่ 1: ข้อมูลหน่วยงาน-->
+                                    <div>
+                                        <h4 data-translate="nav-group-org" class="text-xs font-bold text-su-accent uppercase tracking-wider mb-3 font-heading border-b border-su-secondary pb-2">ข้อมูลหน่วยงาน</h4>
+                                        <div class="space-y-1">
+                                            <a href="#about/history" data-translate="nav-history" class="block px-4 py-2.5 rounded-xl hover:bg-su-secondary/50 text-sm font-medium text-su-text hover:text-su-accent transition-colors">ความเป็นมาของหน่วยงาน</a>
+                                            <a href="#about/identity" data-translate="nav-identity" class="block px-4 py-2.5 rounded-xl hover:bg-su-secondary/50 text-sm font-medium text-su-text hover:text-su-accent transition-colors">อัตลักษณ์</a>
+                                            <a href="#about/org-chart" data-translate="nav-org-chart" class="block px-4 py-2.5 rounded-xl hover:bg-su-secondary/50 text-sm font-medium text-su-text hover:text-su-accent transition-colors">โครงสร้างการบริหารหน่วยงาน</a>
+                                            <a href="#about/personnel" data-translate="nav-personnel" class="block px-4 py-2.5 rounded-xl hover:bg-su-secondary/50 text-sm font-medium text-su-text hover:text-su-accent transition-colors">บุคลากร</a>
+                                        </div>
+                                    </div>
+
+                                    <!-- คอลัมน์ที่ 2: การดำเนินงาน -->
+                                    <div>
+                                        <h4 data-translate="nav-group-op" class="text-xs font-bold text-su-accent uppercase tracking-wider mb-3 font-heading border-b border-su-secondary pb-2">การดำเนินงาน</h4>
+                                        <div class="space-y-1">
+                                            <a href="#about/actions" data-translate="nav-km" class="block px-4 py-2.5 rounded-xl hover:bg-su-secondary/50 text-sm font-medium text-su-text hover:text-su-accent transition-colors">การจัดการความรู้</a>
+                                        </div>
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="#contact" data-translate="nav-contact" class="nav-link text-su-text hover:text-su-accent font-medium transition-colors">ติดต่อเรา</a>
+
+                    <!-- ปุ่มค้นหา Desktop -->
+                    <button id="desktop-search-btn" aria-label="Search" class="inline-flex items-center justify-center text-su-text hover:text-su-accent transition-colors p-2 rounded-full hover:bg-su-secondary/50 ml-2">
+                        <i data-lucide="search" class="w-5 h-5"></i>
+                    </button>
+
+                    <!-- ปุ่มเปลี่ยนภาษา Desktop (TH / EN) -->
+                    <div class="flex items-center bg-slate-100 p-0.5 rounded-full border border-slate-200/80 shadow-sm ml-3 select-none">
+                        <button id="lang-th-btn-desktop" onclick="applyLanguage('th')" class="px-2.5 py-1 text-xs font-bold rounded-full transition-all duration-300">TH</button>
+                        <button id="lang-en-btn-desktop" onclick="applyLanguage('en')" class="px-2.5 py-1 text-xs font-bold rounded-full transition-all duration-300">EN</button>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 lg:hidden">
+                    <!-- ปุ่มค้นหา Mobile -->
+                    <button id="mobile-search-btn" aria-label="Search" class="inline-flex items-center justify-center text-su-text p-2 bg-su-secondary/50 rounded-lg hover:bg-su-accent hover:text-white transition-colors">
+                        <i data-lucide="search" class="w-6 h-6"></i>
+                    </button>
+
+                    <!-- ปุ่มเปลี่ยนภาษา Mobile (TH / EN) -->
+                    <div class="flex items-center bg-slate-100 p-0.5 rounded-full border border-slate-200/80 shadow-sm select-none">
+                        <button id="lang-th-btn-mobile" onclick="applyLanguage('th')" class="px-2 py-0.5 text-[10px] font-bold rounded-full transition-all duration-300">TH</button>
+                        <button id="lang-en-btn-mobile" onclick="applyLanguage('en')" class="px-2 py-0.5 text-[10px] font-bold rounded-full transition-all duration-300">EN</button>
+                    </div>
+
+                    <button id="mobile-menu-btn" class="text-su-text p-2 bg-su-secondary rounded-lg hover:text-su-accent transition-colors"><i data-lucide="menu" class="w-6 h-6"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="absolute left-0 top-full w-full bg-su-base border-t border-su-secondary shadow-2xl z-40 overflow-y-auto">
+            <div class="px-4 py-4 space-y-2">
+                <a href="#home" data-translate="nav-home"
+                    class="mobile-link block px-3 py-3 text-base font-medium text-su-text hover:bg-su-secondary rounded-lg transition-colors">หน้าแรก</a>
+                <a href="#news" data-translate="nav-news"
+                    class="mobile-link block px-3 py-3 text-base font-medium text-su-text hover:bg-su-secondary rounded-lg transition-colors">ข่าวสารและกิจกรรม</a>
+
+                <a href="#services" data-translate="nav-services"
+                    class="mobile-link block px-3 py-3 text-base font-medium text-su-text hover:bg-su-secondary rounded-lg transition-colors">ระบบสารสนเทศ</a>
+
+                <div class="w-full">
+                    <button id="mobile-about-toggle"
+                        onclick="this.classList.toggle('open'); document.getElementById('mobile-about-menu').classList.toggle('hidden')"
+                        class="w-full flex items-center justify-between px-3 py-3 text-base font-medium text-su-text hover:bg-su-secondary rounded-lg transition-colors">
+                        <span data-translate="nav-about">เกี่ยวกับหน่วยงาน</span>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-su-light chevron-icon"></i>
+                    </button>
+                    
+                    <div id="mobile-about-menu" class="hidden p-3 ml-3 border-l-2 border-su-secondary mt-1 bg-slate-50/50 rounded-r-xl">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <div data-translate="nav-group-org" class="text-[10px] sm:text-[11px] font-bold text-su-accent uppercase tracking-wider mb-2 pb-2 border-b border-su-secondary/50 px-1">ข้อมูลหน่วยงาน</div>
+                                <div class="space-y-0.5">
+                                    <a href="#about/history" data-translate="nav-history"
+                                        class="block px-2 py-1.5 text-[11px] sm:text-xs leading-tight font-medium text-su-light hover:text-su-accent hover:bg-su-secondary/50 rounded-lg transition-colors">ความเป็นมาของหน่วยงาน</a>
+                                    <a href="#about/identity" data-translate="nav-identity"
+                                        class="block px-2 py-1.5 text-[11px] sm:text-xs leading-tight font-medium text-su-light hover:text-su-accent hover:bg-su-secondary/50 rounded-lg transition-colors">อัตลักษณ์</a>
+                                    <a href="#about/org-chart" data-translate="nav-org-chart"
+                                        class="block px-2 py-1.5 text-[11px] sm:text-xs leading-tight font-medium text-su-light hover:text-su-accent hover:bg-su-secondary/50 rounded-lg transition-colors">โครงสร้างการบริหารหน่วยงาน</a>
+                                    <a href="#about/personnel" data-translate="nav-personnel"
+                                        class="block px-2 py-1.5 text-[11px] sm:text-xs leading-tight font-medium text-su-light hover:text-su-accent hover:bg-su-secondary/50 rounded-lg transition-colors">บุคลากร</a>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div data-translate="nav-group-op" class="text-[10px] sm:text-[11px] font-bold text-su-accent uppercase tracking-wider mb-2 pb-2 border-b border-su-secondary/50 px-1">การดำเนินงาน</div>
+                                <div class="space-y-0.5">
+                                    <a href="#about/actions" data-translate="nav-km"
+                                        class="block px-2 py-1.5 text-[11px] sm:text-xs leading-tight font-medium text-su-light hover:text-su-accent hover:bg-su-secondary/50 rounded-lg transition-colors">การจัดการความรู้</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="#contact" data-translate="nav-contact"
+                    class="mobile-link block px-3 py-3 text-base font-medium text-su-text hover:bg-su-secondary rounded-lg transition-colors">ติดต่อเรา</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- MAIN CONTENT -->
+    <!-- ========================================== -->
+    <main class="flex-1 pt-20">
+
+        <!-- ========================================== -->
+        <!-- PAGE 1: HOME -->
+        <!-- ========================================== -->
+        <div id="page-home" class="page-section hidden">
+            <!-- HERO SECTION -->
+            <section class="py-16 lg:py-24 bg-hero-pattern relative overflow-hidden border-b border-su-secondary">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                        
+                        <div class="lg:col-span-6 xl:col-span-5">
+
+                            <h1 data-translate="hero-title" class="text-5xl sm:text-6xl xl:text-5xl font-extrabold text-su-accent leading-[1.1] mb-6 font-heading tracking-tight">
+                                Silpakorn University Enterprise Resource Planning Centre
+                            </h1>
+                            
+                            <p class="text-lg text-su-light mb-12 max-w-lg leading-relaxed font-medium">
+                                
+                            </p>
+                            
+                            <div class="bg-white p-6 sm:p-8 rounded-[2rem] shadow-xl border border-su-secondary/50 relative ml-4 md:ml-8 max-w-md">
+                                <div class="absolute -top-6 -left-6 md:-left-8 w-16 h-16 bg-su-accent rounded-2xl flex items-center justify-center text-white shadow-lg transform -rotate-6 hover:rotate-0 transition-transform duration-300">
+                                    <i data-lucide="database" class="w-8 h-8"></i>
+                                </div>
+                                <div class="pl-2">
+                                    <h3 data-translate="hero-box-title" class="text-xl font-bold text-su-text mb-2 font-heading">สอบถามข้อมูลหรือแจ้งปัญหาการใช้งานระบบ ?</h3>
+                                    <div class="flex flex-wrap justify-center gap-1 w-full mt-12 mb-12">
+                                        <button data-translate="hero-btn-chatbot" class="px-6 py-2.5 text-sm font-bold bg-su-accent text-white rounded-full transition shadow-md border border-su-accent font-heading">AI Chatbot</button>
+                                        <button data-translate="hero-btn-support" class="ml-6 px-6 py-2.5 text-sm font-bold bg-su-accent text-white rounded-full transition shadow-md border border-su-accent font-heading">ทีมงานสนับสนุนทางเทคนิค</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="hidden lg:block lg:col-span-6 xl:col-span-7 relative pl-4 xl:pl-12">
+                            <div class="w-full aspect-[4/3] xl:aspect-[16/10] bg-white rounded-[2.5rem] shadow-2xl relative overflow-hidden border-4 border-white group">
+                                <div id="hero-carousel" class="w-full h-full relative bg-su-secondary">
+
+                                    <div class="carousel-slide absolute inset-0 transition-opacity duration-1000 opacity-100 z-10">
+                                        <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="ระบบงานบุคลากร HRM" class="w-full h-full object-cover">
+                                        <div class="absolute inset-0 bg-gradient-to-t from-[#1e293b]/90 via-[#1e293b]/40 to-transparent flex flex-col justify-end p-10">
+                                            <span class="inline-block px-5 py-1.5 bg-blue-500 text-white text-sm font-bold rounded-full w-max mb-3 shadow-lg">HRM System</span>
+                                            <h3 class="text-white text-4xl font-bold mb-3 font-heading tracking-wide">ระบบ SU-ERP-HRM</h3>
+                                            <p class="text-white/90 text-lg max-w-md font-medium">บริหารจัดการโครงสร้างองค์กร งานบุคคล และการจัดการเวลา</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="carousel-slide absolute inset-0 transition-opacity duration-1000 opacity-0 z-0">
+                                        <img src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="ระบบบริหารงบประมาณ FM" class="w-full h-full object-cover">
+                                        <div class="absolute inset-0 bg-gradient-to-t from-[#1e293b]/90 via-[#1e293b]/40 to-transparent flex flex-col justify-end p-10">
+                                            <span class="inline-block px-5 py-1.5 bg-teal-500 text-white text-sm font-bold rounded-full w-max mb-3 shadow-lg">FM System</span>
+                                            <h3 class="text-white text-4xl font-bold mb-3 font-heading tracking-wide">ระบบบริหารงบประมาณ</h3>
+                                            <p class="text-white/90 text-lg max-w-md font-medium">Fund Management (FM) ควบคุมและติดตามการใช้งบประมาณอย่างมีประสิทธิภาพ</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="carousel-slide absolute inset-0 transition-opacity duration-1000 opacity-0 z-0">
+                                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="ระบบบัญชีบริหาร CO" class="w-full h-full object-cover">
+                                        <div class="absolute inset-0 bg-gradient-to-t from-[#1e293b]/90 via-[#1e293b]/40 to-transparent flex flex-col justify-end p-10">
+                                            <span class="inline-block px-5 py-1.5 bg-indigo-500 text-white text-sm font-bold rounded-full w-max mb-3 shadow-lg">CO System</span>
+                                            <h3 class="text-white text-4xl font-bold mb-3 font-heading tracking-wide">ระบบบัญชีบริหาร</h3>
+                                            <p class="text-white/90 text-lg max-w-md font-medium">Controlling (CO) วิเคราะห์ต้นทุนและสนับสนุนข้อมูลเพื่อการบริหาร</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="carousel-slide absolute inset-0 transition-opacity duration-1000 opacity-0 z-0">
+                                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="ระบบบัญชีการเงิน FI" class="w-full h-full object-cover">
+                                        <div class="absolute inset-0 bg-gradient-to-t from-[#1e293b]/90 via-[#1e293b]/40 to-transparent flex flex-col justify-end p-10">
+                                            <span class="inline-block px-5 py-1.5 bg-emerald-500 text-white text-sm font-bold rounded-full w-max mb-3 shadow-lg">FI System</span>
+                                            <h3 class="text-white text-4xl font-bold mb-3 font-heading tracking-wide">ระบบบัญชีการเงิน</h3>
+                                            <p class="text-white/90 text-lg max-w-md font-medium">Financial Accounting (FI) จัดการบัญชีเจ้าหนี้ ลูกหนี้ แยกประเภท และสินทรัพย์ถาวร</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="carousel-slide absolute inset-0 transition-opacity duration-1000 opacity-0 z-0">
+                                        <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="ระบบบริหารคลังวัสดุ MM" class="w-full h-full object-cover">
+                                        <div class="absolute inset-0 bg-gradient-to-t from-[#1e293b]/90 via-[#1e293b]/40 to-transparent flex flex-col justify-end p-10">
+                                            <span class="inline-block px-5 py-1.5 bg-amber-500 text-white text-sm font-bold rounded-full w-max mb-3 shadow-lg">MM System</span>
+                                            <h3 class="text-white text-4xl font-bold mb-3 font-heading tracking-wide">ระบบบริหารคลังวัสดุ</h3>
+                                            <p class="text-white/90 text-lg max-w-md font-medium">Material Management (MM) ครอบคลุมระบบจัดซื้อจัดจ้างและบริหารคลังสินค้า</p>
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class="absolute bottom-8 left-0 right-0 flex justify-center gap-3 z-20">
+                                    <button class="carousel-dot w-8 h-2.5 rounded-full bg-white shadow-md transition-all duration-300"></button>
+                                    <button class="carousel-dot w-2.5 h-2.5 rounded-full bg-white/40 shadow-sm transition-all duration-300 hover:bg-white/70"></button>
+                                    <button class="carousel-dot w-2.5 h-2.5 rounded-full bg-white/40 shadow-sm transition-all duration-300 hover:bg-white/70"></button>
+                                    <button class="carousel-dot w-2.5 h-2.5 rounded-full bg-white/40 shadow-sm transition-all duration-300 hover:bg-white/70"></button>
+                                    <button class="carousel-dot w-2.5 h-2.5 rounded-full bg-white/40 shadow-sm transition-all duration-300 hover:bg-white/70"></button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <section class="py-20 bg-su-base">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-12">
+                        <h2 data-translate="news-heading" class="text-3xl sm:text-4xl font-extrabold text-su-text font-heading mb-4">ข่าวสารและประชาสัมพันธ์</h2>
+                        <div class="w-24 h-1.5 bg-su-accent mx-auto rounded-full"></div>
+                    </div>
+                    
+                    <div id="home-news-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- โหลดข่าวล่าสุด 3 ข่าวอัตโนมัติจาก JS -->
+                    </div>
+                    
+                    <div class="mt-12 text-center">
+                        <a href="#news" class="inline-flex items-center gap-2 bg-white text-su-accent border border-su-secondary px-8 py-3.5 rounded-full font-bold shadow-sm hover:border-su-accent hover:shadow-md transition-all font-heading text-lg">
+                            <span data-translate="news-btn-all">ดูทั้งหมด</span> <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PAGE 2: NEWS -->
+        <!-- ========================================== -->
+        <div id="page-news" class="page-section hidden">
+            <section class="py-16 bg-su-secondary/30 border-b border-su-secondary">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <h1 data-translate="nav-news" class="text-4xl font-bold text-su-text mb-4 font-heading">ข่าวสารและประชาสัมพันธ์</h1>
+                    <p data-translate="news-desc" class="text-su-light max-w-2xl mx-auto">ข้อมูลข่าวสาร ประกาศ กิจกรรมและโครงการต่าง ๆ</p>
+                     <div class="w-24 h-1.5 bg-su-accent mx-auto rounded-full mt-4"></div>
+                </div>
+            </section>
+
+            <section class="py-12 bg-su-base min-h-[50vh]">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex flex-wrap justify-center gap-3 w-full mb-12" id="news-filters">
+                        <button data-translate="news-filter-all" class="px-6 py-2.5 text-sm font-bold bg-su-accent text-white rounded-full transition shadow-md border border-su-accent font-heading" data-filter="all">ทั้งหมด</button>
+                        <button data-translate="news-filter-pr" class="px-6 py-2.5 text-sm font-bold bg-white text-su-light border border-su-secondary rounded-full hover:border-su-accent hover:text-su-accent transition shadow-sm font-heading" data-filter="ข่าวประชาสัมพันธ์">ข่าวประชาสัมพันธ์</button>
+                        <button data-translate="news-filter-act" class="px-6 py-2.5 text-sm font-bold bg-white text-su-light border border-su-secondary rounded-full hover:border-su-accent hover:text-su-accent transition shadow-sm font-heading" data-filter="กิจกรรมและโครงการ">กิจกรรมและโครงการ</button>
+                    </div>
+
+                    <div id="page-news-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- โหลดข่าวทั้งหมดอัตโนมัติจาก JS -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PAGE 3: ABOUT -->
+        <!-- ========================================== -->
+        <div id="page-about" class="page-section hidden">
+            <section class="py-16 bg-su-secondary/30 border-b border-su-secondary">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <h1 data-translate="about-title" class="text-4xl font-bold text-su-text mb-4 font-heading">เกี่ยวกับหน่วยงาน</h1>
+                    <div class="w-24 h-1.5 bg-su-accent mx-auto rounded-full"></div>
+                </div>
+            </section>
+
+            <section class="py-16 bg-su-base">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    
+                    <div id="section-history" class="bg-white rounded-[2rem] p-8 md:p-12 border border-su-secondary shadow-lg mb-20 flex flex-col md:flex-row gap-12 items-center relative overflow-hidden scroll-mt-28">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-su-secondary/30 rounded-bl-full -z-0"></div>
+                        <div class="md:w-3/5 relative z-10">
+                            <h3 data-translate="history-title" class="text-3xl font-extrabold text-su-text mb-6 font-heading">ความเป็นมาของหน่วยงาน</h3>
+                            <p data-translate="history-p1" class="text-su-text leading-relaxed mb-4 text-justify">
+                                มหาวิทยาลัยศิลปากรได้เริ่มพัฒนาและติดตั้งระบบบริหารทรัพยากรองค์กร (Silpakorn Enterprise Resource Planning: SU-ERP) เพื่อทดแทนระบบเดิม (SU-MIS) โดยมีวัตถุประสงค์ให้เป็นศูนย์กลางข้อมูลสารสนเทศด้านการงบประมาณ การพัสดุ การเงินและการบัญชี เพื่อเพิ่มประสิทธิภาพการทำงานด้วยระบบอิเล็กทรอนิกส์ เริ่มดำเนินงานในเดือนตุลาคม 2560 ภายใต้โครงการพัฒนาระบบเทคโนโลยีสารสนเทศ ระยะที่ 1: การจัดหาระบบบริหารทรัพยากรองค์กร และการพัฒนาระบบกลไกวิธีการทำงาน ด้านงบประมาณ การพัสดุ การเงิน การบัญชีและระบบการควบคุมภายใน ระบบบริหารทรัพยากรองค์กร มหาวิทยาลัยศิลปากร ด้านงบประมาณ การพัสดุ การเงินการบัญชี โดยระบบ SU-ERP เริ่มใช้งานจริง (Go Live) เมื่อวันที่ 1 มกราคม 2562 ประกอบด้วย 4 ระบบหลัก ได้แก่ ระบบบัญชีการเงิน ระบบงบประมาณ ระบบบริหารวัสดุ และระบบบัญชีต้นทุน 
+                            </p>
+                            <p data-translate="history-p2" class="text-su-text leading-relaxed mb-4 text-justify">
+                                ต่อมามหาวิทยาลัยจึงได้จัดตั้งหน่วยงานย่อยระดับงานที่มีภาระหน้าที่เฉพาะหรือตามยุทธศาสตร์ของมหาวิทยาลัย "งานจัดการทรัพยากรมหาวิทยาลัย" ภายใต้สำนักงานอธิการบดี ตามประกาศมหาวิทยาลัยศิลปากร เรื่อง การแบ่งหน่วยงานภายในของส่วนงานของมหาวิทยาลัยศิลปากร (ฉบับที่ 5) พ.ศ. 2561 ประกาศ ณ วันที่ 21 ธันวาคม 2561 เพื่อสนับสนุนการปฏิบัติงานบนระบบ SU-ERP ให้คำแนะนำ ปรึกษา และจัดอบรมแก่ผู้ปฏิบัติงานและผู้บริหาร รวมถึงแก้ไขปัญหาที่เกิดขึ้นอย่างทันท่วงที และพัฒนาระบบเพิ่มเติมให้เชื่อมโยงกับส่วนงานอื่น ๆ ภายในมหาวิทยาลัย
+                            </p>
+                            <p data-translate="history-p3" class="text-su-text leading-relaxed mb-4 text-justify">
+                                มหาวิทยาลัยศิลปากร โดยกองทรัพยากรมนุษย์ Gองคลัง งานจัดการทรัพยากรมหาวิทยาลัย และสำนักดิจิทัลเทคโนโลยี ได้ริเริ่มโครงการพัฒนาระบบเทคโนโลยีสารเทศ ระยะที่ 1: พัฒนาระบบบริหารทรัพยากรองค์กรด้านทรัพยากรบุคคล มหาวิทยาลัยศิลปากร ระยะที่ 1 ระบบบริหารทรัพยากรองค์กร มหาวิทยาลัยศิลปากร ด้านทรัพยากรบุคคล (SU-ERP HRM) เริ่มใช้งานจริง (Go Live) เมื่อวันที่ 1 มกราคม 2563 ประกอบด้วยระบบบริหารจัดการโครงสร้างองค์กร ระบบบริหารทรัพยากรบุคคล ระบบการจัดการเวลา และระบบบัญชีเงินเดือน ในเดือนตุลาคม 2564 มหาวิทยาลัยศิลปากร ดำเนินการพัฒนาปรับปรุงระบบบริหารทรัพยากรองค์กร มหาวิทยาลัยศิลปากร (SU-ERP) โดยเริ่มใช้งานระบบในเดือนเมษายน 2565 ประกอบด้วยระบบบัญชีการเงิน จำนวน 26 ข้อปรับปรุง ระบบงานงบประมาณ จำนวน 2 ข้อปรับปรุง และระบบงานบริหารวัสดุ จำนวน 5 ข้อปรับปรุง มหาวิทยาลัยศิลปากรเริ่มดำเนินการพัฒนาระบบบริหารทรัพยากรองค์กรด้านทรัพยากรบุคคล มหาวิทยาลัยศิลปากร ระยะที่ 2 ระบบบริหารทรัพยากรองค์กร มหาวิทยาลัยศิลปากร ด้านทรัพยากรบุคคล (SU-ERP HRM2) ในเดือนกุมภาพันธ์ 2565 และเริ่มใช้งานจริง (Go Live) เมื่อวันที่ 1 มิถุนายน 2565 ประกอบด้วยระบบสวัสดิการ ส่วนพัฒนาเพิ่มเติมของระบบบริหารทรัพยากรบุคคล และส่วนพัฒนาเพิ่มเติมของระบบบัญชีเงินเดือน
+                            </p>
+                            <p data-translate="history-p4" class="text-su-text leading-relaxed mb-4 text-justify">
+                                คณะทำงานระบบบริหารจัดการทรัพยากรองค์กร มหาวิทยาลัยศิลปากร   แต่งตั้งโดยคณะอนุกรรมการพัฒนาประสิทธิภาพบริหารจัดการและการใช้ระบบบริหารทรัพยากร (SU-ERP) ซึ่งได้รับมอบหมายให้ดำเนินการพัฒนาและปรับปรุงระบบบริหารทรัพยากรองค์กร (SU-ERP) เพื่อเพิ่มประสิทธิภาพในการบริหารงานของมหาวิทยาลัย ตามแผนกลยุทธ์มหาวิทยาลัยศิลปากร พ.ศ. 2567 - 2570 ตามเป้าหมายที่มุ่งสู่การเป็น Digital University ในระยะปี พ.ศ. 2567 - 2570 ได้ศึกษาดูงานด้านระบบบริหารทรัพยากรองค์กร (Enterprise Resource Planning: ERP) จากมหาวิทยาลัยชั้นนำอื่น ๆ และนำเสนอแนวทางในการปรับปรุงพัฒนาระบบ SU-ERP รวมถึงการปรับโครงสร้างการบริหารงานของงานจัดการทรัพยากรมหาวิทยาลัย สำนักงานอธิการบดี ให้มีความเหมาะสมกับมหาวิทยาลัยศิลปากรต่อคณะกรรมการบริหารมหาวิทยาลัยโดยขอยุบเลิกงานจัดการทรัพยากรมหาวิทยาลัยซึ่งเป็นหน่วยงานย่อยระดับงานที่มีภาระหน้าที่เฉพาะหรือตามยุทธศาสตร์ของสำนักงานอธิการบดีตามประกาศมหาวิทยาลัยศิลปากร เรื่อง การแบ่งหน่วยงานภายในของส่วนงานของมหาวิทยาลัยศิลปากร (ฉบับที่ 17) พ.ศ. 2566 และเสนอจัดตั้งศูนย์บริหารจัดการข้อมูลทรัพยากร มหาวิทยาลัยศิลปากร (Silpakorn University Enterprise Resource Planning Centre) ขึ้น
+                            </p>
+                            <p data-translate="history-p5" class="text-su-text leading-relaxed mb-4 text-justify">
+                                ในการประชุมสภามหาวิทยาลัยศิลปากร ครั้งที่ 10/2567 เมื่อวันที่ 16 ตุลาคม 2567 ที่ประชุมสภามหาวิทยาลัยศิลปากรมีมติอนุมัติการจัดตั้งศูนย์บริหารจัดการข้อมูลทรัพยากร มหาวิทยาลัยศิลปากร และรับทราบการยุบเลิกงานจัดการทรัพยากรมหาวิทยาลัย
+                            </p>
+                        </div>
+                        <div class="md:w-2/5 w-full relative z-10">
+                            <div class="aspect-[3/4] md:w-80 w-full mx-auto rounded-[2rem] overflow-hidden shadow-xl border-4 border-white transform rotate-3 hover:rotate-0 transition-transform duration-500">
+                                <img src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="มหาวิทยาลัยศิลปากร" class="object-cover w-full h-full">
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div id="section-identity" class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-24 scroll-mt-28">
+                        <div class="bg-white p-10 rounded-[2rem] border border-su-secondary shadow-md hover:shadow-xl hover:border-blue-200 transition-all flex flex-col items-center group">
+                            <div class="w-20 h-20 bg-blue-50 text-blue-500 rounded-[1.5rem] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform group-hover:bg-blue-500 group-hover:text-white"><i data-lucide="landmark" class="w-10 h-10"></i></div>
+                            <h3 data-translate="identity-card1-title" class="text-2xl font-bold text-su-text mb-4 font-heading">หน่วยงาน</h3>
+                            <div data-translate="identity-card1-p" class="text-center text-su-light leading-relaxed font-medium">
+                                <p class="text-su-text font-semibold mb-2">ศูนย์บริหารจัดการข้อมูลทรัพยากร มหาวิทยาลัยศิลปากร</p>
+                                <p class="text-su-text font-medium mb-4">Silpakorn University Enterprise Resource Planning Centre</p>
+                                <p class="text-sm text-justify">การจัดองค์กรเป็นไปตามระเบียบมหาวิทยาลัยศิลปากรว่าด้วยการบริหารงานศูนย์หรือหน่วยงานภายในที่เรียกชื่ออย่างอื่นซึ่งจัดตั้งขึ้นตามภารกิจเฉพาะหรือตามยุทธศาสตร์ของสำนักงานอธิการบดี พ.ศ. 2562 หมวด 2 งบประมาณ การเงิน การบัญชี การพัสดุ และการตรวจสอบ ส่วนที่ 1 การบริหารด้วยระบบงบประมาณ การเงิน การบัญชี และพัสดุและการตรวจสอบของมหาวิทยาลัย ข้อ 23 และ ข้อ 2</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-10 rounded-[2rem] border border-su-secondary shadow-md hover:shadow-xl hover:border-blue-200 transition-all flex flex-col items-center group">
+                            <div class="w-20 h-20 bg-blue-50 text-blue-500 rounded-[1.5rem] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform group-hover:bg-blue-500 group-hover:text-white"><i data-lucide="target" class="w-10 h-10"></i></div>
+                            <h3 data-translate="identity-card2-title" class="text-2xl font-bold text-su-text mb-4 font-heading">วัตถุประสงค์การจัดตั้ง</h3>
+                            <div data-translate="identity-card2-p" class="text-su-light text-sm leading-relaxed space-y-2 font-medium">
+                                <p>1. เพื่อเป็นหน่วยงานสนับสนุนส่วนงานของมหาวิทยาลัยในการปฏิบัติงานบนระบบบริหารทรัพยากรองค์กร (SU-ERP) และระบบที่เกี่ยวข้อง</p>
+                                <p>2. เพื่อเป็นหน่วยงานฝึกอบรมและพัฒนาบุคลากรในด้านการใช้ระบบบริหารทรัพยากรองค์กร (SU-ERP) และระบบที่เกี่ยวข้อง</p>
+                                <p>3. เพื่อเป็นหน่วยงานพัฒนาระบบบริหารทรัพยากรองค์กร (SU-ERP) โปรแกรม/แอปพลิเคชัน Non-SAP และสารสนเทศเพื่อการบริหารจัดการ</p>
+                                <p>4. เพื่อเป็นหน่วยงานที่กำกับดูแล และกำหนดแนวทางในการพัฒนารวมไปถึงการเชื่อมต่อระบบบริหารทรัพยากรองค์กร (SU-ERP) และระบบที่เกี่ยวข้อง</p>
+                                <p>5. เพื่อเป็นศูนย์ข้อมูลข่าวสารระบบบริหารทรัพยากรองค์กร (SU-ERP) และระบบที่เกี่ยวข้อง</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-10 rounded-[2rem] border border-su-secondary shadow-md hover:shadow-xl hover:border-blue-200 transition-all flex flex-col items-center group">
+                            <div class="w-20 h-20 bg-blue-50 text-blue-500 rounded-[1.5rem] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform group-hover:bg-blue-500 group-hover:text-white"><i data-lucide="flag" class="w-10 h-10"></i></div>
+                            <h3 data-translate="identity-card3-title" class="text-2xl font-bold text-su-text mb-4 font-heading">พันธกิจ</h3>
+                            <div data-translate="identity-card3-p" class="text-su-light text-sm leading-relaxed space-y-2 font-medium">
+                                <p>1. ส่งเสริม สนับสนุน และให้คำปรึกษาระบบบริหารทรัพยากรองค์กร (SU-ERP) โปรแกรม/แอปพลิเคชัน Non-SAP และสารสนเทศเพื่อการบริหารจัดการ</p>
+                                <p>2. ให้บริการระบบบริหารทรัพยากรองค์กร (SU-ERP) โปรแกรม/แอปพลิเคชัน Non-SAP และสารสนเทศเพื่อการบริหารจัดการ</p>
+                                <p>3. พัฒนาระบบบริหารทรัพยากรองค์กร (SU-ERP) โปรแกรม/แอปพลิเคชัน Non-SAP และสารสนเทศเพื่อการบริหารจัดการ</p>
+                                <p>4. กำกับดูแลการบริหารจัดการศูนย์ฯ และทรัพยากรที่เกี่ยวข้องกับระบบบริหารทรัพยากรองค์กร (SU-ERP) โปรแกรม/แอปพลิเคชัน Non-SAP และสารสนเทศเพื่อการบริหารจัดการ</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-10 rounded-[2rem] border border-su-secondary shadow-md hover:shadow-xl hover:border-blue-200 transition-all flex flex-col items-center group">
+                            <div class="w-20 h-20 bg-blue-50 text-blue-500 rounded-[1.5rem] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform group-hover:bg-blue-500 group-hover:text-white"><i data-lucide="list-todo" class="w-10 h-10"></i></div>
+                            <h3 data-translate="identity-card4-title" class="text-2xl font-bold text-su-text mb-4 font-heading">ภารกิจ</h3>
+                            <div data-translate="identity-card4-p" class="text-su-light text-sm leading-relaxed space-y-2 font-medium">
+                                <p>1. ภารกิจพัฒนาระบบบริหารทรัพยากรองค์กร</p>
+                                <p>2. ภารกิจพัฒนาระบบแอปพลิเคชันและฐานข้อมูล</p>
+                                <p>3. ภารกิจสารสนเทศเพื่อการบริหาร</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-10 rounded-[2rem] border border-su-secondary shadow-md hover:shadow-xl hover:border-blue-200 transition-all flex flex-col items-center group">
+                            <div class="w-20 h-20 bg-blue-50 text-blue-500 rounded-[1.5rem] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform group-hover:bg-blue-500 group-hover:text-white"><i data-lucide="trending-up" class="w-10 h-10"></i></div>
+                            <h3 data-translate="identity-card5-title" class="text-2xl font-bold text-su-text mb-4 font-heading">ตัวชี้วัดความสำเร็จ</h3>
+                            <div data-translate="identity-card5-p" class="text-su-light text-sm leading-relaxed space-y-2 font-medium">
+                                <p>1. ระดับความสำเร็จในการดำเนินงาน</p>
+                                <p>2. ร้อยละความพึงพอใจของผู้ใช้บริการ</p>
+                                <p>3. ร้อยละของการทำงานอย่างต่อเนื่องของระบบ SU-ERP โปรแกรม/แอปพลิเคชัน Non-SAP</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-10 rounded-[2rem] border border-su-secondary shadow-md hover:shadow-xl hover:border-blue-200 transition-all flex flex-col items-center text-justify group">
+                            <div class="w-20 h-20 bg-blue-50 text-blue-500 rounded-[1.5rem] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform group-hover:bg-blue-500 group-hover:text-white"><i data-lucide="graduation-cap" class="w-10 h-10"></i></div>
+                            <h3 data-translate="identity-card6-title" class="text-2xl font-bold text-su-text mb-4 font-heading">ผลกระทบต่อภารกิจ<br />ของมหาวิทยาลัย</h3>
+                            <p data-translate="identity-card6-p" class="w-full text-su-light text-sm leading-relaxed font-medium">ตอบสนองต่อแผนกลยุทธ์มหาวิทยาลัยศิลปากร พ.ศ. 2567 – 2570 กำหนดโครงการสำคัญ (Milestone Projects) ระยะ 4 ปี พ.ศ. 2567 – 2570 โครงการที่ 1: โครงการพัฒนามหาวิทยาลัยเป็น Digital University การปรับ/พัฒนาระบบงาน สร้างฐานข้อมูลกลาง Big Data Platform เชื่อมโยงระบบงานหลัก (Core System) ทุกระบบที่สำคัญ เช่น REG, ERP, MIS, RIS เพื่อเพิ่มประสิทธิภาพและประสิทธิผลของการทำงาน การวิเคราะห์ สังเคราะห์ และคาดการณ์ของงานประจำและการตัดสินใจของผู้บริหาร</p>
+                        </div>
+                    </div>
+
+                    <div id="section-org-chart" class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-24 scroll-mt-28">
+                        
+                        <div class="bg-white p-10 rounded-[2rem] border border-su-secondary shadow-md hover:shadow-xl hover:border-su-accent transition-all flex flex-col items-center text-center group cursor-pointer"
+                             onclick="openOrgModal('images/structural_unit_based_org_chart-cropped.svg', 'โครงสร้างหน่วยงาน/การจัดองค์กร')">
+                            <h3 data-translate="orgchart-heading1" class="text-2xl font-bold text-su-text mb-6 font-heading">โครงสร้างหน่วยงาน/การจัดองค์กร</h3>
+                            <div class="w-full flex justify-center items-center h-[250px] md:h-[300px] overflow-hidden rounded-xl">
+                                <img src="images/structural_unit_based_org_chart-cropped.svg" class="max-w-full max-h-full object-contain transform group-hover:scale-105 transition-transform duration-300" alt="โครงสร้างหน่วยงาน" />
+                            </div>
+                            <p class="mt-4 text-su-accent text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity font-heading flex items-center gap-1"><span data-translate="orgchart-modal-caption">คลิกเพื่อขยายรูป</span> <i data-lucide="zoom-in" class="w-4 h-4"></i></p>
+                        </div>
+
+                        <div class="bg-white p-10 rounded-[2rem] border border-su-secondary shadow-md hover:shadow-xl hover:border-su-accent transition-all flex flex-col items-center text-center group cursor-pointer"
+                             onclick="openOrgModal('images/position_based_org_chart-cropped.svg', 'โครงสร้างการบริหารและอัตรากำลัง')">
+                            <h3 data-translate="orgchart-heading2" class="text-2xl font-bold text-su-text mb-6 font-heading">โครงสร้างการบริหารและอัตรากำลัง</h3>
+                            <div class="w-full flex justify-center items-center h-[250px] md:h-[300px] overflow-hidden rounded-xl">
+                                <img src="images/position_based_org_chart-cropped.svg" class="max-w-full max-h-full object-contain transform group-hover:scale-105 transition-transform duration-300" alt="โครงสร้างการบริหาร" />
+                            </div>
+                            <p class="mt-4 text-su-accent text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity font-heading flex items-center gap-1"><span data-translate="orgchart-modal-caption">คลิกเพื่อขยายรูป</span> <i data-lucide="zoom-in" class="w-4 h-4"></i></p>
+                        </div>
+
+                    </div>
+
+
+                    <!-- 3. บุคลากร -->
+                    <div id="section-personnel" class="mb-24 scroll-mt-28">
+                        <div class="text-center mb-16">
+                            <h3 data-translate="personnel-title" class="text-3xl font-bold text-su-text mb-2 font-heading">บุคลากร</h3>
+                        </div>
+                        <div class="flex flex-col md:flex-row justify-center items-center gap-10 md:gap-6 lg:gap-12">
+                            <!-- ผู้บริหารปีกซ้าย -->
+                            <div class="text-center flex-1 order-2 md:order-1">
+                                <div class="w-40 h-40 mx-auto bg-su-secondary rounded-2xl mb-6 overflow-hidden border-4 border-su-base shadow-xl group">
+                                     <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform" alt="นายศราวุธ หุ่นกลัด">
+                                </div>
+                                <h4 class="font-bold text-xl text-su-text mb-1 font-heading">
+                                    <span data-translate="exec-sarawut-name">นายศราวุธ หุ่นกลัด</span><br />
+                                    <span data-translate="exec-sarawut-title" class="text-sm font-bold text-su-text">นักวิชาการอุดมศึกษาปฏิบัติการ</span>
+                                </h4>
+                                <p data-translate="exec-sarawut-role" class="text-su-accent font-medium text-sm mt-2">รองผู้อำนวยการศูนย์บริหารจัดการข้อมูลทรัพยากร<br />มหาวิทยาลัยศิลปากร ฝ่ายทรัพยากรองค์กร</p>
+                            </div>
+                            <!-- ผู้บริหารตรงกลาง (ผู้อำนวยการ) -->
+                            <div class="text-center flex-1 order-1 md:order-2 transform md:-translate-y-8">
+                                <div class="w-48 h-48 mx-auto bg-su-secondary rounded-[2rem] mb-6 overflow-hidden border-4 border-su-base shadow-xl group">
+                                     <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform" alt="นางสาวบุญมา เพ่งซ่วน">
+                                </div>
+                                <h4 class="font-bold text-2xl text-su-text mb-2 font-heading">
+                                    <span data-translate="exec-boonma-name">นางสาวบุญมา เพ่งซ่วน</span><br />
+                                    <span data-translate="exec-boonma-title" class="text-lg font-bold text-su-text">นักวิชาการคอมพิวเตอร์ชำนาญการ</span>
+                                </h4>
+                                <p data-translate="exec-boonma-role" class="text-white bg-su-accent font-bold inline-block px-6 py-2 mt-2 text-sm rounded-full shadow-md">ผู้อำนวยการศูนย์บริหารจัดการข้อมูลทรัพยากรมหาวิทยาลัยศิลปากร</p>
+                            </div>
+                            <!-- ผู้บริหารปีกขวา -->
+                            <div class="text-center flex-1 order-3">
+                                <div class="w-40 h-40 mx-auto bg-su-secondary rounded-2xl mb-6 overflow-hidden border-4 border-su-base shadow-xl group">
+                                     <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform" alt="นายพรชัย กุศลพลาเลิศ">
+                                </div>
+                                <h4 class="font-bold text-xl text-su-text mb-1 font-heading">
+                                    <span data-translate="exec-pornchai-name">นายพรชัย กุศลพลาเลิศ</span><br />
+                                    <span data-translate="exec-pornchai-title" class="text-sm font-bold text-su-text">นักคอมพิวเตอร์ชำนาญการ</span>
+                                </h4>
+                                <p data-translate="exec-pornchai-role" class="text-su-accent font-medium text-sm mt-2">รองผู้อำนวยการศูนย์บริหารจัดการข้อมูลทรัพยากร<br />มหาวิทยาลัยศิลปากร ฝ่ายเทคโนโลยีสารสนเทศ</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. บุคลากรภายในศูนย์ฯ -->
+                    <div id="section-personnel-b" class="mb-24 scroll-mt-28">
+                        <div class="bg-su-secondary/20 rounded-[2.5rem] p-8 md:p-12 shadow-inner border border-su-secondary">
+                            
+             
+                            <div class="mb-12">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
+                                    
+                                    <!-- การ์ดรายชื่อ 1 -->
+                                    <button type="button" class="w-full text-left bg-white p-5 rounded-xl shadow-sm hover:shadow-md border border-gray-100 hover:border-su-accent transition-all flex items-center gap-5 js-modal-simple group"
+                                        data-modal-title="นางสาวชนิษฐา สนหลี"
+                                        data-modal-message="<strong class='text-su-accent'>ฝ่ายทรัพยากรองค์กร</strong><br><br>ตำแหน่ง: นักวิชาการอุดมศึกษาปฏิบัติการ<br>อีเมล: -<br>เบอร์โทรศัพท์: 100309"
+                                        data-modal-icon="user"
+                                        data-modal-image="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80">
+                                        <div class="w-16 h-16 bg-su-secondary rounded-xl overflow-hidden flex-shrink-0 group-hover:scale-105 transition-transform shadow-sm border border-su-secondary/50">
+                                            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80" loading="lazy" alt="" class="w-full h-full object-cover">
+                                        </div>
+                                        <div>
+                                            <h5 data-translate="personnel-card-chanistha-name" class="font-bold text-su-text text-sm md:text-base font-heading group-hover:text-su-accent transition-colors">นางสาวชนิษฐา สนหลี</h5>
+                                            <p data-translate="personnel-card-chanistha-role" class="text-sm text-su-light mt-0.5">นักวิชาการอุดมศึกษาปฏิบัติการ</p>
+                                        </div>
+                                    </button>
+
+                                    <!-- การ์ดรายชื่อ 2 -->
+                                    <button type="button" class="w-full text-left bg-white p-5 rounded-xl shadow-sm hover:shadow-md border border-gray-100 hover:border-su-accent transition-all flex items-center gap-5 js-modal-simple group"
+                                        data-modal-title="นางสาวทิวาวรรณ คำเวียง"
+                                        data-modal-message="<strong class='text-su-accent'>ฝ่ายทรัพยากรองค์กร</strong><br><br>ตำแหน่ง: นักพัสดุปฏิบัติการ<br>อีเมล: -<br>เบอร์โทรศัพท์: 100309"
+                                        data-modal-icon="user"
+                                        data-modal-image="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&q=80">
+                                        <div class="w-16 h-16 bg-su-secondary rounded-xl overflow-hidden flex-shrink-0 group-hover:scale-105 transition-transform shadow-sm border border-su-secondary/50">
+                                            <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80" loading="lazy" alt="" class="w-full h-full object-cover">
+                                        </div>
+                                        <div>
+                                            <h5 data-translate="personnel-card-thivawan-name" class="font-bold text-su-text text-sm md:text-base font-heading group-hover:text-su-accent transition-colors">นางสาวทิวาวรรณ คำเวียง</h5>
+                                            <p data-translate="personnel-card-thivawan-role" class="text-sm text-su-light mt-0.5">นักพัสดุปฏิบัติการ</p>
+                                        </div>
+                                    </button>
+
+                                    <!-- การ์ดรายชื่อ 3 -->
+                                    <button type="button" class="w-full text-left bg-white p-5 rounded-xl shadow-sm hover:shadow-md border border-gray-100 hover:border-su-accent transition-all flex items-center gap-5 js-modal-simple group"
+                                        data-modal-title="นางสาวรัฐยา บรรดาศักดิ์"
+                                        data-modal-message="<strong class='text-su-accent'>ฝ่ายทรัพยากรองค์กร</strong><br><br>ตำแหน่ง: นักพัสดุปฏิบัติการ<br>อีเมล: -<br>เบอร์โทรศัพท์: 100309"
+                                        data-modal-icon="user"
+                                        data-modal-image="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80">
+                                        <div class="w-16 h-16 bg-su-secondary rounded-xl overflow-hidden flex-shrink-0 group-hover:scale-105 transition-transform shadow-sm border border-su-secondary/50">
+                                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80" loading="lazy" alt="" class="w-full h-full object-cover">
+                                        </div>
+                                        <div>
+                                            <h5 data-translate="personnel-card-rattaya-name" class="font-bold text-su-text text-sm md:text-base font-heading group-hover:text-su-accent transition-colors">นางสาวรัฐยา บรรดาศักดิ์</h5>
+                                            <p data-translate="personnel-card-rattaya-role" class="text-sm text-su-light mt-0.5">นักพัสดุปฏิบัติการ</p>
+                                        </div>
+                                    </button>
+
+                                    <!-- การ์ดรายชื่อ 4 -->
+                                    <button type="button" class="w-full text-left bg-white p-5 rounded-xl shadow-sm hover:shadow-md border border-gray-100 hover:border-su-accent transition-all flex items-center gap-5 js-modal-simple group"
+                                        data-modal-title="นางสาวรัตน์ตะวัน ภิญโญ"
+                                        data-modal-message="<strong class='text-su-accent'>ฝ่ายทรัพยากรองค์กร</strong><br><br>ตำแหน่ง: นักวิชาการอุดมศึกษาปฏิบัติการ<br>อีเมล: -<br>เบอร์โทรศัพท์: 100309"
+                                        data-modal-icon="user"
+                                        data-modal-image="https://images.unsplash.com/photo-1531123897727-8f129e1bf98c?auto=format&fit=crop&w=600&q=80">
+                                        <div class="w-16 h-16 bg-su-secondary rounded-xl overflow-hidden flex-shrink-0 group-hover:scale-105 transition-transform shadow-sm border border-su-secondary/50">
+                                            <img src="https://images.unsplash.com/photo-1531123897727-8f129e1bf98c?auto=format&fit=crop&w=150&q=80" loading="lazy" alt="" class="w-full h-full object-cover">
+                                        </div>
+                                        <div>
+                                            <h5 data-translate="personnel-card-rattawan-name" class="font-bold text-su-text text-sm md:text-base font-heading group-hover:text-su-accent transition-colors">นางสาวรัตน์ตะวัน ภิญโญ</h5>
+                                            <p data-translate="personnel-card-rattawan-role" class="text-sm text-su-light mt-0.5">นักวิชาการอุดมศึกษาปฏิบัติการ</p>
+                                        </div>
+                                    </button>
+
+                                    <!-- การ์ดรายชื่อ 5 -->
+                                    <button type="button" class="w-full text-left bg-white p-5 rounded-xl shadow-sm hover:shadow-md border border-gray-100 hover:border-su-accent transition-all flex items-center gap-5 js-modal-simple group"
+                                        data-modal-title="นางสาวอารยา เตมีศิลปิน"
+                                        data-modal-message="<strong class='text-su-accent'>ฝ่ายทรัพยากรองค์กร</strong><br><br>ตำแหน่ง: นักวิชาการอุดมศึกษาปฏิบัติการ<br>อีเมล: -<br>เบอร์โทรศัพท์: 100309"
+                                        data-modal-icon="user"
+                                        data-modal-image="https://images.unsplash.com/photo-1508214751196-bfdd4ca12741?auto=format&fit=crop&w=600&q=80">
+                                        <div class="w-16 h-16 bg-su-secondary rounded-xl overflow-hidden flex-shrink-0 group-hover:scale-105 transition-transform shadow-sm border border-su-secondary/50">
+                                            <img src="https://images.unsplash.com/photo-1508214751196-bfdd4ca12741?auto=format&fit=crop&w=150&q=80" loading="lazy" alt="" class="w-full h-full object-cover">
+                                        </div>
+                                        <div>
+                                            <h5 data-translate="personnel-card-araya-name" class="font-bold text-su-text text-sm md:text-base font-heading group-hover:text-su-accent transition-colors">นางสาวอารยา เตมีศิลปิน</h5>
+                                            <p data-translate="personnel-card-araya-role" class="text-sm text-su-light mt-0.5">นักวิชาการอุดมศึกษาปฏิบัติการ</p>
+                                        </div>
+                                    </button>
+
+                                    <!-- การ์ดรายชื่อ 6 -->
+                                    <button type="button" class="w-full text-left bg-white p-5 rounded-xl shadow-sm hover:shadow-md border border-gray-100 hover:border-su-accent transition-all flex items-center gap-5 js-modal-simple group"
+                                        data-modal-title="นายรุจิภาส เพ็ชรวิชิต"
+                                        data-modal-message="<strong class='text-su-accent'>ฝ่ายทรัพยากรองค์กร</strong><br><br>ตำแหน่ง: นักวิชาการอุดมศึกษาปฏิบัติการ<br>อีเมล: -<br>เบอร์โทรศัพท์: 100309"
+                                        data-modal-icon="user"
+                                        data-modal-image="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80">
+                                        <div class="w-16 h-16 bg-su-secondary rounded-xl overflow-hidden flex-shrink-0 group-hover:scale-105 transition-transform shadow-sm border border-su-secondary/50">
+                                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" loading="lazy" alt="" class="w-full h-full object-cover">
+                                        </div>
+                                        <div>
+                                            <h5 data-translate="personnel-card-rujiphas-name" class="font-bold text-su-text text-sm md:text-base font-heading group-hover:text-su-accent transition-colors">นายรุจิภาส เพ็ชรวิชิต</h5>
+                                            <p data-translate="personnel-card-rujiphas-role" class="text-sm text-su-light mt-0.5">นักวิชาการอุดมศึกษาปฏิบัติการ</p>
+                                        </div>
+                                    </button>
+
+                                    <!-- การ์ดรายชื่อ 7 -->
+                                    <button type="button" class="w-full text-left bg-white p-5 rounded-xl shadow-sm hover:shadow-md border border-gray-100 hover:border-su-accent transition-all flex items-center gap-5 js-modal-simple group"
+                                        data-modal-title="นายอภิวัฒน์ ตันทอง"
+                                        data-modal-message="<strong class='text-blue-600'>ฝ่ายเทคโนโลยีสารสนเทศ</strong><br><br>ตำแหน่ง: นักคอมพิวเตอร์ปฏิบัติการ<br>อีเมล: -<br>เบอร์โทรศัพท์: 100309"
+                                        data-modal-icon="user"
+                                        data-modal-image="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80">
+                                        <div class="w-16 h-16 bg-su-secondary rounded-xl overflow-hidden flex-shrink-0 group-hover:scale-105 transition-transform shadow-sm border border-su-secondary/50">
+                                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80" loading="lazy" alt="" class="w-full h-full object-cover">
+                                        </div>
+                                        <div>
+                                            <h5 data-translate="personnel-card-apiwat-name" class="font-bold text-su-text text-sm md:text-base font-heading group-hover:text-su-accent transition-colors">นายอภิวัฒน์ ตันทอง</h5>
+                                            <p data-translate="personnel-card-apiwat-role" class="text-sm text-su-light mt-0.5">นักคอมพิวเตอร์ปฏิบัติการ</p>
+                                        </div>
+                                    </button>
+
+                                    <!-- การ์ดรายชื่อ 8 -->
+                                    <button type="button" class="w-full text-left bg-white p-5 rounded-xl shadow-sm hover:shadow-md border border-gray-100 hover:border-su-accent transition-all flex items-center gap-5 js-modal-simple group"
+                                        data-modal-title="นายนฤกวินทร์ ประจันทร์นวล"
+                                        data-modal-message="<strong class='text-blue-600'>ฝ่ายเทคโนโลยีสารสนเทศ</strong><br><br>ตำแหน่ง: นักคอมพิวเตอร์ปฏิบัติการ<br>อีเมล: -<br>เบอร์โทรศัพท์: 100309"
+                                        data-modal-icon="user"
+                                        data-modal-image="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80">
+                                        <div class="w-16 h-16 bg-su-secondary rounded-xl overflow-hidden flex-shrink-0 group-hover:scale-105 transition-transform shadow-sm border border-su-secondary/50">
+                                            <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&q=80" loading="lazy" alt="" class="w-full h-full object-cover">
+                                        </div>
+                                        <div>
+                                            <h5 data-translate="personnel-card-narukawin-name" class="font-bold text-su-text text-sm md:text-base font-heading group-hover:text-su-accent transition-colors">นายนฤกวินทร์ ประจันทร์นวล</h5>
+                                            <p data-translate="personnel-card-narukawin-role" class="text-sm text-su-light mt-0.5">นักคอมพิวเตอร์ปฏิบัติการ</p>
+                                        </div>
+                                    </button>
+
+                                    <!-- การ์ดรายชื่อ 9 -->
+                                    <button type="button" class="w-full text-left bg-white p-5 rounded-xl shadow-sm hover:shadow-md border border-gray-100 hover:border-su-accent transition-all flex items-center gap-5 js-modal-simple group"
+                                        data-modal-title="นายนวันธร ภารังกูล"
+                                        data-modal-message="<strong class='text-blue-600'>ฝ่ายเทคโนโลยีสารสนเทศ</strong><br><br>ตำแหน่ง: นักเทคโนโลยีสารสนเทศปฏิบัติการ<br>อีเมล: -<br>เบอร์โทรศัพท์: 100309"
+                                        data-modal-icon="user"
+                                        data-modal-image="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=600&q=80">
+                                        <div class="w-16 h-16 bg-su-secondary rounded-xl overflow-hidden flex-shrink-0 group-hover:scale-105 transition-transform shadow-sm border border-su-secondary/50">
+                                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80" loading="lazy" alt="" class="w-full h-full object-cover">
+                                        </div>
+                                        <div>
+                                            <h5 data-translate="personnel-card-navanthorn-name" class="font-bold text-su-text text-sm md:text-base font-heading group-hover:text-su-accent transition-colors">นายนวันธร ภารังกูล</h5>
+                                            <p data-translate="personnel-card-navanthorn-role" class="text-sm text-su-light mt-0.5">นักเทคโนโลยีสารสนเทศปฏิบัติการ</p>
+                                        </div>
+                                    </button>
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- 5-8. องค์ความรู้ / QA / KM / RM (ทำเป็นปุ่มกดเปิด Modal) -->
+                    <div id="section-actions" class="scroll-mt-28">
+                        <div class="text-center mb-12"><h3 data-translate="operation-title" class="text-3xl font-extrabold text-su-text mb-2 font-heading">การดำเนินงาน</h3></div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                            <!-- KM -->
+                            <button type="button" id="section-km" class="w-full text-left bg-white text-su-text p-6 rounded-2xl shadow-sm flex items-center gap-5 hover:border-su-accent border border-su-secondary transition-colors js-modal-simple group scroll-mt-28" data-modal-title="การจัดการองค์ความรู้ (KM)" data-modal-message="ระบบฐานความรู้ (Knowledge Base)" data-modal-icon="book-open" data-modal-image="">
+                                <div class="p-3 bg-su-secondary text-su-text rounded-xl group-hover:bg-su-accent group-hover:text-white transition-colors"><i data-lucide="book-open" class="w-8 h-8"></i></div>
+                                <div><h4 data-translate="km-title" class="font-bold text-xl mb-1 font-heading">การจัดการความรู้</h4><p data-translate="km-desc" class="text-su-light text-sm">ระบบฐานความรู้ (Knowledge Base)</p></div>
+                            </button>
+
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PAGE 4: SERVICES (ระบบสารสนเทศ) -->
+        <!-- ========================================== -->
+        <div id="page-services" class="page-section hidden">
+            <section class="py-16 bg-su-secondary/30 border-b border-su-secondary">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <h1 data-translate="services-title" class="text-4xl font-bold text-su-text mb-4 font-heading">ระบบสารสนเทศ</h1>
+                    <p data-translate="services-p" class="text-su-light max-w-2xl mx-auto">ระบบบริหารทรัพยากรองค์กร (SU-ERP) แอปพลิเคชัน (Non-SAP) <br/>และสารสนเทศเพื่อการบริหารจัดการ</p>
+                    <div class="w-24 h-1.5 bg-su-accent mx-auto rounded-full mt-4"></div>
+                </div>
+            </section>
+            
+            <section class="py-20 bg-su-base min-h-[50vh]">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        
+                        <!-- FM -->
+                        <div class="bg-white p-8 rounded-3xl border border-su-secondary shadow-sm hover:border-su-accent hover:shadow-md transition-all group">
+                            <div class="w-14 h-14 bg-teal-50 text-su-accent rounded-2xl flex items-center justify-center mb-6 group-hover:bg-su-accent group-hover:text-white transition-colors"><i data-lucide="wallet" class="w-7 h-7"></i></div>
+                            <h3 data-translate="fm-title" class="text-xl font-bold text-su-text mb-1 font-heading">ระบบบริหารงบประมาณ</h3>
+                            <p class="text-su-light text-sm mb-4 font-medium">(Fund Management: FM)</p>
+                        </div>
+
+                        <!-- CO -->
+                        <div class="bg-white p-8 rounded-3xl border border-su-secondary shadow-sm hover:border-su-accent hover:shadow-md transition-all group">
+                            <div class="w-14 h-14 bg-teal-50 text-su-accent rounded-2xl flex items-center justify-center mb-6 group-hover:bg-su-accent group-hover:text-white transition-colors"><i data-lucide="pie-chart" class="w-7 h-7"></i></div>
+                            <h3 data-translate="co-title" class="text-xl font-bold text-su-text mb-1 font-heading">ระบบบัญชีบริหาร</h3>
+                            <p class="text-su-light text-sm mb-4 font-medium">(Controlling: CO)</p>
+                            <ul class="space-y-3 text-sm text-su-light border-t border-su-secondary pt-4 mt-4">
+                                <li class="flex items-center gap-2"><div class="w-1.5 h-1.5 rounded-full bg-su-accent flex-shrink-0"></div> <span data-translate="co-title">ระบบบัญชีบริหาร (CO)</span></li>
+                            </ul>
+                        </div>
+
+                        <!-- MM -->
+                        <div class="bg-white p-8 rounded-3xl border border-su-secondary shadow-sm hover:border-su-accent hover:shadow-md transition-all group">
+                            <div class="w-14 h-14 bg-teal-50 text-su-accent rounded-2xl flex items-center justify-center mb-6 group-hover:bg-su-accent group-hover:text-white transition-colors"><i data-lucide="package" class="w-7 h-7"></i></div>
+                            <h3 data-translate="mm-title" class="text-xl font-bold text-su-text mb-1 font-heading">ระบบบริหารคลังวัสดุ</h3>
+                            <p class="text-su-light text-sm mb-4 font-medium">(Material Management: MM)</p>
+                        </div>
+
+                        <!-- FI -->
+                        <div class="bg-white p-8 rounded-3xl border border-su-secondary shadow-sm hover:border-su-accent hover:shadow-md transition-all group lg:row-span-2">
+                            <div class="w-14 h-14 bg-teal-50 text-su-accent rounded-2xl flex items-center justify-center mb-6 group-hover:bg-su-accent group-hover:text-white transition-colors"><i data-lucide="calculator" class="w-7 h-7"></i></div>
+                            <h3 data-translate="fi-title" class="text-xl font-bold text-su-text mb-1 font-heading">ระบบบัญชีการเงิน</h3>
+                            <p class="text-su-light text-sm mb-4 font-medium">(Financial Accounting: FI)</p>
+                            <ul class="space-y-4 text-sm text-su-light border-t border-su-secondary pt-6 mt-4">
+                                <li class="flex items-start gap-3"><div class="w-2 h-2 rounded-full bg-su-accent mt-1.5 flex-shrink-0"></div> <div><span data-translate="fi-ap" class="font-bold text-su-text block">ระบบบัญชีเจ้าหนี้</span> (FI-AP)</div></li>
+                                <li class="flex items-start gap-3"><div class="w-2 h-2 rounded-full bg-su-accent mt-1.5 flex-shrink-0"></div> <div><span data-translate="fi-gl" class="font-bold text-su-text block">ระบบบัญชีแยกประเภททั่วไป</span> (FI-GL)</div></li>
+                                <li class="flex items-start gap-3"><div class="w-2 h-2 rounded-full bg-su-accent mt-1.5 flex-shrink-0"></div> <div><span data-translate="fi-aa" class="font-bold text-su-text block">ระบบบัญชีสินทรัพย์</span> (FI-AA)</div></li>
+                                <li class="flex items-start gap-3"><div class="w-2 h-2 rounded-full bg-su-accent mt-1.5 flex-shrink-0"></div> <div><span data-translate="fi-ar" class="font-bold text-su-text block">ระบบบัญชีลูกหนี้</span> (FI-AR)</div></li>
+                            </ul>
+                        </div>
+
+                        <!-- HRM -->
+                        <div class="bg-white p-8 rounded-3xl border border-su-secondary shadow-sm hover:border-su-accent hover:shadow-md transition-all group">
+                            <div class="w-14 h-14 bg-teal-50 text-su-accent rounded-2xl flex items-center justify-center mb-6 group-hover:bg-su-accent group-hover:text-white transition-colors"><i data-lucide="users" class="w-7 h-7"></i></div>
+                            <h3 data-translate="hrm-title" class="text-xl font-bold text-su-text mb-1 font-heading">ระบบงานทรัพยากรมนุษย์</h3>
+                            <p class="text-su-light text-sm mb-4 font-medium">(SU-ERP-HRM)</p>
+                            <ul class="space-y-4 text-sm text-su-light border-t border-su-secondary pt-6 mt-4">
+                                <li class="flex items-start gap-3"><div class="w-2 h-2 rounded-full bg-su-accent mt-1.5 flex-shrink-0"></div> <div><span data-translate="hrm-bn" class="font-bold text-su-text block">ระบบสวัสดิการ</span> (HRM-BN)</div></li>
+                                <li class="flex items-start gap-3"><div class="w-2 h-2 rounded-full bg-su-accent mt-1.5 flex-shrink-0"></div> <div><span data-translate="hrm-pa" class="font-bold text-su-text block">ระบบบริหารทรัพยากรบุคคล</span> (HRM-PA)</div></li>
+                                <li class="flex items-start gap-3"><div class="w-2 h-2 rounded-full bg-su-accent mt-1.5 flex-shrink-0"></div> <div><span data-translate="hrm-py" class="font-bold text-su-text block">ระบบบัญชีเงินเดือน</span> (HRM-PY)</div></li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PAGE 5: CONTACT (ติดต่อเรา) -->
+        <!-- ========================================== -->
+        <div id="page-contact" class="page-section hidden">
+            <section class="py-16 bg-su-secondary/30 border-b border-su-secondary">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <h1 data-translate="contact-title" class="text-4xl font-bold text-su-text mb-4 font-heading">ติดต่อเรา</h1>
+                    <div class="w-24 h-1.5 bg-su-accent mx-auto rounded-full"></div>
+                </div>
+            </section>
+
+            <section class="py-20 bg-su-base min-h-[50vh]">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="bg-white rounded-[2.5rem] overflow-hidden shadow-xl border border-su-secondary">
+                        <div class="grid grid-cols-1 lg:grid-cols-2">
+                            <div class="p-10 lg:p-16 flex flex-col justify-center relative">
+                                <div class="relative z-10">
+                                    <h2 data-translate="contact-centre-name" class="text-3xl font-extrabold text-su-text mb-12 font-heading">ศูนย์บริหารจัดการข้อมูลทรัพยากร มหาวิทยาลัยศิลปากร</h2>
+                                    <div class="space-y-6">
+                                        <div class="flex items-start gap-5">
+                                            <div class="w-12 h-12 flex-shrink-0 bg-su-secondary/50 text-su-accent rounded-2xl flex items-center justify-center"><i data-lucide="map-pin" class="w-6 h-6"></i></div>
+                                            <div class="pt-1"><h4 data-translate="address-title" class="font-bold text-lg text-su-text mb-1 font-heading">สถานที่ตั้ง</h4><p data-translate="address-desc" class="text-su-light text-sm leading-relaxed">ศูนย์บริหารจัดการข้อมูลทรัพยากร มหาวิทยาลัยศิลปากร<br/>เลขที่ 215 อาคารสำนักงานอธิการบดี ชั้น 8 ถนนบรมราชชนนี แขวงตลิ่งชัน เขตตลิ่งชัน กรุงเทพฯ 10170</p></div>
+                                        </div>
+                                        <div class="flex items-start gap-5">
+                                            <div class="w-12 h-12 flex-shrink-0 bg-su-secondary/50 text-su-accent rounded-2xl flex items-center justify-center"><i data-lucide="phone" class="w-6 h-6"></i></div>
+                                            <div class="pt-1"><h4 data-translate="phone-title" class="font-bold text-lg text-su-text mb-1 font-heading">โทรศัพท์</h4><p data-translate="phone-desc" class="text-su-light text-sm">ภายใน: 100309</p></div>
+                                        </div>
+                                        <div class="flex items-start gap-5">
+                                            <div class="w-12 h-12 flex-shrink-0 bg-su-secondary/50 text-su-accent rounded-2xl flex items-center justify-center"><i data-lucide="mail" class="w-6 h-6"></i></div>
+                                            <div class="pt-1"><h4 data-translate="email-title" class="font-bold text-lg text-su-text mb-1 font-heading">อีเมล</h4><a href="mailto:su-erp@su.ac.th" class="text-su-light text-sm hover:text-su-accent hover:underline transition-colors font-medium">su-erp@su.ac.th</a></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="relative h-80 lg:h-auto flex flex-col items-center justify-center p-6 text-center">
+                                <iframe class="rounded-xl w-full" src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d4853.705356810868!2d100.4604927!3d13.785408!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30e299ea69a99a1b%3A0xdff8e27129a4357c!2sSILPAKORN%20UNIVERSITY%20%2C%20TALING%20CHAN!5e1!3m2!1sen!2sth!4v1779175947033!5m2!1sen!2sth" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- GLOBAL FOOTER (แสดงที่อยู่ติดต่อทุกหน้าเสมอ) -->
+    <!-- ========================================== -->
+    <footer class="bg-su-text border-t border-su-secondary mt-auto py-12 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8 border-b border-white/10 pb-8">
+                <!-- ข้อมูลหน่วยงาน -->
+                <div class="md:col-span-1">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-su-accent rounded-lg flex items-center justify-center text-white font-bold shadow-md font-heading tracking-wider">SU</div>
+                        <span class="font-bold text-xl text-white font-heading">Silpakorn University<br/>Enterprise Resource Planning Centre</span>
+                    </div>
+                </div>
+                
+                <!-- ที่อยู่และช่องทางติดต่อ -->
+                <div class="md:col-span-2">
+                    <h4 data-translate="contact-title" class="font-bold text-white mb-4 text-lg font-heading">ติดต่อเรา</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-white/70 text-sm">
+                        <div class="flex items-start gap-3">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-su-accent mt-0.5 flex-shrink-0"></i>
+                            <p data-translate="address-desc">ศูนย์บริหารจัดการข้อมูลทรัพยากร มหาวิทยาลัยศิลปากร<br/>เลขที่ 215 อาคารสำนักงานอธิการบดี ชั้น 8<br/>ถนนบรมราชชนนี แขวงตลิ่งชัน เขตตลิ่งชัน กรุงเทพฯ 10170</p>
+                        </div>
+                        <div class="flex flex-col gap-3">
+                            <div class="flex items-center gap-3"><i data-lucide="phone" class="w-4 h-4 text-su-accent"></i> <p data-translate="phone-desc">โทรศัพท์ภายใน 100309</p></div>
+                            <div class="flex items-center gap-3"><i data-lucide="mail" class="w-4 h-4 text-su-accent"></i> <a href="mailto:su-erp@su.ac.th" class="hover:text-white transition-colors">su-erp@su.ac.th</a></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center text-white/50 text-sm">
+                <p>© 2026 ศูนย์บริหารจัดการข้อมูลทรัพยากร มหาวิทยาลัยศิลปากร (SU-ERP).</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- UNIFIED ACCESSIBLE MODAL -->
+    <!-- ========================================== -->
+    <div id="custom-modal" role="dialog" aria-modal="true" aria-labelledby="modal-header-text" class="fixed inset-0 z-[100] hidden items-center justify-center pointer-events-none opacity-0 transition-opacity duration-300" aria-hidden="true">
+        <div class="absolute inset-0 bg-su-text/80 backdrop-blur-sm pointer-events-auto" id="modal-backdrop"></div>
+        <div class="relative bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform scale-95 transition-transform duration-300 mx-4 max-w-3xl w-full pointer-events-auto z-10 flex flex-col max-h-[85vh]" id="modal-panel" tabindex="-1">
+            <div class="px-6 pt-5 pb-4 border-b border-su-secondary flex justify-between items-center bg-su-base flex-shrink-0">
+                <h3 class="text-lg font-bold text-su-text flex items-center gap-2 font-heading"><i data-lucide="info" class="w-5 h-5 text-su-accent" id="modal-icon"></i><span id="modal-header-text">ข้อมูลเพิ่มเติม</span></h3>
+                <button type="button" id="modal-x-btn" class="text-su-light hover:text-red-500 p-1.5 rounded-lg hover:bg-su-secondary transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="px-6 py-6 overflow-y-auto">
+                <h2 class="text-2xl font-bold text-su-text mb-3 font-heading" id="modal-title">หัวข้อ</h2>
+                <div id="modal-meta" class="hidden items-center gap-2 text-xs text-su-light mb-6 font-medium">
+                    <span id="modal-category" class="bg-su-base border border-su-secondary text-su-accent px-3 py-1 rounded-full font-heading">หมวดหมู่</span>
+                    <span id="modal-date" class="flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i> วันที่</span>
+                </div>
+                <div id="modal-image-container" class="hidden mb-6 rounded-xl overflow-hidden shadow-sm border border-su-secondary"><img id="modal-image" src="" alt="" class="w-full h-auto max-h-80 object-cover"></div>
+                <div class="news-content text-su-text text-base leading-relaxed space-y-4" id="modal-message">เนื้อหา...</div>
+            </div>
+            <div class="bg-su-base px-6 py-4 border-t border-su-secondary flex justify-end flex-shrink-0">
+                <button type="button" id="modal-close-btn" class="px-6 py-2.5 bg-su-accent text-sm font-bold text-white hover:bg-su-accentHover rounded-xl transition-colors font-heading">ปิดหน้าต่าง</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- ORG CHART Fully Zoomed MODAL -->
+    <!-- ========================================== -->
+    <div id="org-chart-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-[120] hidden items-center justify-center p-4 md:p-10 opacity-0 transition-opacity duration-300">
+        <div class="absolute inset-0 bg-su-text/75 backdrop-blur-sm cursor-zoom-out" onclick="closeOrgModal()"></div>
+        
+        <div class="relative bg-white rounded-[1.8rem] shadow-2xl max-w-5xl w-full max-h-[88vh] flex flex-col transform scale-95 transition-all duration-300 overflow-hidden z-10" id="org-modal-panel">
+            
+            <div class="flex items-center justify-between px-6 py-4 border-b border-su-secondary bg-su-base sticky top-0">
+                <div class="flex items-center gap-2 text-su-accent font-bold text-lg font-heading">
+                    <i data-lucide="info" class="w-5 h-5"></i>
+                    <span data-translate="info-title">ข้อมูลเพิ่มเติม</span>
+                </div>
+                <button type="button" onclick="closeOrgModal()" class="text-su-light hover:text-red-500 p-1.5 rounded-lg hover:bg-su-secondary transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 md:p-8 overflow-y-auto flex flex-col bg-white">
+                <h4 id="org-modal-title" class="text-2xl font-bold text-su-text mb-6 font-heading text-left">หัวข้อ</h4>
+                
+                <div class="w-full flex justify-center items-center bg-su-base/40 p-4 rounded-2xl border border-su-secondary/60">
+                    <img id="org-modal-image" src="" class="max-w-full max-h-[48vh] md:max-h-[52vh] object-contain rounded-xl" alt="Org Chart Fully Zoomed">
+                </div>
+            </div>
+            
+            <div class="px-6 py-4 bg-su-base border-t border-su-secondary flex justify-end sticky bottom-0">
+                <button type="button" onclick="closeOrgModal()" data-translate="close-btn-text" class="px-6 py-2.5 bg-su-accent text-sm font-bold text-white hover:bg-su-accentHover rounded-xl transition-colors font-heading shadow-md shadow-su-accent/10">
+                    ปิดหน้าต่าง
+                </button>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SEARCH OVERLAY (หน้าต่างค้นหา) -->
+    <!-- ========================================== -->
+    <div id="search-overlay" class="fixed inset-0 z-[110] bg-slate-950/95 backdrop-blur-xl hidden opacity-0 transition-all duration-300 flex items-center justify-center p-4 md:p-8">
+        <div class="absolute inset-0 bg-transparent cursor-default" onclick="closeSearch()"></div>
+        
+        <div class="max-w-4xl w-full mx-auto flex flex-col justify-center relative z-10">
+            <!-- ปุ่มปิดมุมขวาบนของหน้าต่างแบบกึ่งกลาง -->
+            <div class="absolute right-0 top-0 -mt-20 md:-mt-24">
+                <button id="close-search-btn" class="text-white/70 hover:text-white bg-white/10 hover:bg-red-500/80 p-2.5 rounded-full transition-all duration-300">
+                    <i data-lucide="x" class="w-6 h-6 md:w-8 md:h-8"></i>
+                </button>
+            </div>
+
+            <!-- กล่องค้นหาตรงกลางหน้าจอตามดีไซน์เป๊ะ (Screenshot 2026-05-26 133202.jpg) -->
+            <div class="flex items-center w-full justify-between gap-4 md:gap-8 border-b-2 border-white/20 pb-4 focus-within:border-white transition-colors duration-300">
+                <input type="text" id="search-input" data-translate-placeholder="search-placeholder"
+                    class="w-full bg-transparent text-white text-3xl md:text-5xl font-heading outline-none placeholder-white/30"
+                    placeholder="ค้นหาเนื้อหา, ข่าวสาร, บริการ หรือบุคลากร...">
+                <button type="button" id="trigger-input-search" class="w-12 h-12 md:w-14 md:h-14 bg-su-accent hover:bg-su-accentHover text-white rounded-full flex items-center justify-center transition-all duration-300 shadow-lg shrink-0">
+                    <i data-lucide="search" class="w-5 h-5 md:w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- พื้นที่แสดงผลการค้นหา -->
+            <div id="search-results" class="bg-white mt-8 rounded-2xl shadow-2xl overflow-hidden hidden max-h-[50vh] overflow-y-auto border border-su-secondary animate-fadeIn">
+                <!-- ผลลัพธ์แบบ Dynamic จะถูกแทรกที่นี่ -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT APP LOGIC -->
+    <!-- ========================================== -->
+    <script>
+        // ข้อมูลการแปลภาษา
+        const translations = {
+            th: {
+                "logo-title": "ศูนย์บริหารจัดการข้อมูลทรัพยากร",
+                "logo-sub": "มหาวิทยาลัยศิลปากร",
+                "nav-home": "หน้าแรก",
+                "nav-news": "ข่าวสารและประชาสัมพันธ์",
+                "nav-services": "ระบบสารสนเทศ",
+                "nav-about": "เกี่ยวกับหน่วยงาน",
+                "nav-contact": "ติดต่อเรา",
+                "nav-group-org": "ข้อมูลหน่วยงาน",
+                "nav-group-op": "การดำเนินงาน",
+                "nav-history": "ความเป็นมาของหน่วยงาน",
+                "nav-identity": "อัตลักษณ์",
+                "nav-org-chart": "โครงสร้างการบริหารหน่วยงาน",
+                "nav-personnel": "บุคลากร",
+                "nav-km": "การจัดการความรู้",
+                "hero-title": "Silpakorn University Enterprise Resource Planning Centre",
+                "hero-box-title": "สอบถามข้อมูลหรือแจ้งปัญหาการใช้งานระบบ ?",
+                "hero-btn-chatbot": "AI Chatbot",
+                "hero-btn-support": "ทีมงานสนับสนุนทางเทคนิค",
+                "news-heading": "ข่าวสารและประชาสัมพันธ์",
+                "news-btn-all": "ดูทั้งหมด",
+                "news-filter-all": "ทั้งหมด",
+                "news-filter-pr": "ข่าวประชาสัมพันธ์",
+                "news-filter-act": "กิจกรรมและโครงการ",
+                "news-desc": "ข้อมูลข่าวสาร ประกาศ กิจกรรมและโครงการต่าง ๆ",
+                "about-title": "เกี่ยวกับหน่วยงาน",
+                "history-title": "ความเป็นมาของหน่วยงาน",
+                "history-p1": "มหาวิทยาลัยศิลปากรได้เริ่มพัฒนาและติดตั้งระบบบริหารทรัพยากรองค์กร (Silpakorn Enterprise Resource Planning: SU-ERP) เพื่อทดแทนระบบเดิม (SU-MIS) โดยมีวัตถุประสงค์ให้เป็นศูนย์กลางข้อมูลสารสนเทศด้านการงบประมาณ การพัสดุ การเงินและการบัญชี เพื่อเพิ่มประสิทธิภาพการทำงานด้วยระบบอิเล็กทรอนิกส์ เริ่มดำเนินงานในเดือนตุลาคม 2560 ภายใต้โครงการพัฒนาระบบเทคโนโลยีสารสนเทศ ระยะที่ 1: การจัดหาระบบบริหารทรัพยากรองค์กร และการพัฒนาระบบกลไกวิธีการทำงาน ด้านงบประมาณ การพัสดุ การเงิน การบัญชีและระบบการควบคุมภายใน ระบบบริหารทรัพยากรองค์กร มหาวิทยาลัยศิลปากร ด้านงบประมาณ การพัสดุ การเงินการบัญชี โดยระบบ SU-ERP เริ่มใช้งานจริง (Go Live) เมื่อวันที่ 1 มกราคม 2562 ประกอบด้วย 4 ระบบหลัก ได้แก่ ระบบบัญชีการเงิน ระบบงบประมาณ ระบบบริหารวัสดุ และระบบบัญชีต้นทุน",
+                "history-p2": "ต่อมามหาวิทยาลัยจึงได้จัดตั้งหน่วยงานย่อยระดับงานที่มีภาระหน้าที่เฉพาะหรือตามยุทธศาสตร์ของมหาวิทยาลัย \"งานจัดการทรัพยากรมหาวิทยาลัย\" ภายใต้สำนักงานอธิการบดี ตามประกาศมหาวิทยาลัยศิลปากร เรื่อง การแบ่งหน่วยงานภายในของส่วนงานของมหาวิทยาลัยศิลปากร (ฉบับที่ 5) พ.ศ. 2561 ประกาศ ณ วันที่ 21 ธันวาคม 2561 เพื่อสนับสนุนการปฏิบัติงานบนระบบ SU-ERP ให้คำแนะนำ ปรึกษา และจัดอบรมแก่ผู้ปฏิบัติงานและผู้บริหาร รวมถึงแก้ไขปัญหาที่เกิดขึ้นอย่างทันท่วงที และพัฒนาระบบเพิ่มเติมให้เชื่อมโยงกับส่วนงานอื่น ๆ ภายในมหาวิทยาลัย",
+                "history-p3": "มหาวิทยาลัยศิลปากร โดยกองทรัพยากรมนุษย์ กองคลัง งานจัดการทรัพยากรมหาวิทยาลัย และสำนักดิจิทัลเทคโนโลยี ได้ริเริ่มโครงการพัฒนาระบบเทคโนโลยีสารเทศ ระยะที่ 1: พัฒนาระบบบริหารทรัพยากรองค์กรด้านทรัพยากรบุคคล มหาวิทยาลัยศิลปากร ระยะที่ 1 ระบบบริหารทรัพยากรองค์กร มหาวิทยาลัยศิลปากร ด้านทรัพยากรบุคคล (SU-ERP HRM) เริ่มใช้งานจริง (Go Live) เมื่อวันที่ 1 มกราคม 2563 ประกอบด้วยระบบบริหารจัดการโครงสร้างองค์กร ระบบบริหารทรัพยากรบุคคล ระบบการจัดการเวลา และระบบบัญชีเงินเดือน ในเดือนตุลาคม 2564 มหาวิทยาลัยศิลปากร ดำเนินการพัฒนาปรับปรุงระบบบริหารทรัพยากรองค์กร มหาวิทยาลัยศิลปากร (SU-ERP) โดยเริ่มใช้งานระบบในเดือนเมษายน 2565 ประกอบด้วยระบบบัญชีการเงิน จำนวน 26 ข้อปรับปรุง ระบบงานงบประมาณ จำนวน 2 ข้อปรับปรุง และระบบงานบริหารวัสดุ จำนวน 5 ข้อปรับปรุง มหาวิทยาลัยศิลปากรเริ่มดำเนินการพัฒนาระบบบริหารทรัพยากรองค์กรด้านทรัพยากรบุคคล มหาวิทยาลัยศิลปากร ระยะที่ 2 ระบบบริหารทรัพยากรองค์กร มหาวิทยาลัยศิลปากร ด้านทรัพยากรบุคคล (SU-ERP HRM2) ในเดือนกุมภาพันธ์ 2565 และเริ่มใช้งานจริง (Go Live) เมื่อวันที่ 1 มิถุนายน 2565 ประกอบด้วยระบบสวัสดิการ ส่วนพัฒนาเพิ่มเติมของระบบบริหารทรัพยากรบุคคล และส่วนพัฒนาเพิ่มเติมของระบบบัญชีเงินเดือน",
+                "history-p4": "คณะทำงานระบบบริหารจัดการทรัพยากรองค์กร มหาวิทยาลัยศิลปากร   แต่งตั้งโดยคณะอนุกรรมการพัฒนาประสิทธิภาพบริหารจัดการและการใช้ระบบบริหารทรัพยากร (SU-ERP) ซึ่งได้รับมอบหมายให้ดำเนินการพัฒนาและปรับปรุงระบบบริหารทรัพยากรองค์กร (SU-ERP) เพื่อเพิ่มประสิทธิภาพในการบริหารงานของมหาวิทยาลัย ตามแผนกลยุทธ์มหาวิทยาลัยศิลปากร พ.ศ. 2567 - 2570 ตามเป้าหมายที่มุ่งสู่การเป็น Digital University ในระยะปี พ.ศ. 2567 - 2570 ได้ศึกษาดูงานด้านระบบบริหารทรัพยากรองค์กร (Enterprise Resource Planning: ERP) จากมหาวิทยาลัยชั้นนำอื่น ๆ และนำเสนอแนวทางในการปรับปรุงพัฒนาระบบ SU-ERP รวมถึงการปรับโครงสร้างการบริหารงานของงานจัดการทรัพยากรมหาวิทยาลัย สำนักงานอธิการบดี ให้มีความเหมาะสมกับมหาวิทยาลัยศิลปากรต่อคณะกรรมการบริหารมหาวิทยาลัยโดยขอยุบเลิกงานจัดการทรัพยากรมหาวิทยาลัยซึ่งเป็นหน่วยงานย่อยระดับงานที่มีภาระหน้าที่เฉพาะหรือตามยุทธศาสตร์ของสำนักงานอธิการบดีตามประกาศมหาวิทยาลัยศิลปากร เรื่อง การแบ่งหน่วยงานภายในของส่วนงานของมหาวิทยาลัยศิลปากร (ฉบับที่ 17) พ.ศ. 2566 และเสนอจัดตั้งศูนย์บริหารจัดการข้อมูลทรัพยากร มหาวิทยาลัยศิลปากร (Silpakorn University Enterprise Resource Planning Centre) ขึ้น",
+                "history-p5": "ในการประชุมสภามหาวิทยาลัยศิลปากร ครั้งที่ 10/2567 เมื่อวันที่ 16 ตุลาคม 2567 ที่ประชุมสภามหาวิทยาลัยศิลปากรมีมติอนุมัติการจัดตั้งศูนย์บริหารจัดการข้อมูลทรัพยากร มหาวิทยาลัยศิลปากร และรับทราบการยุบเลิกงานจัดการทรัพยากรมหาวิทยาลัย",
+                "identity-card1-title": "หน่วยงาน",
+                "identity-card1-p": "<p class='text-su-text font-semibold mb-2'>ศูนย์บริหารจัดการข้อมูลทรัพยากร มหาวิทยาลัยศิลปากร</p><p class='text-su-text font-medium mb-4'>Silpakorn University Enterprise Resource Planning Centre</p><p class='text-sm text-justify'>การจัดองค์กรเป็นไปตามระเบียบมหาวิทยาลัยศิลปากรว่าด้วยการบริหารงานศูนย์หรือหน่วยงานภายในที่เรียกชื่ออย่างอื่นซึ่งจัดตั้งขึ้นตามภารกิจเฉพาะหรือตามยุทธศาสตร์ของสำนักงานอธิการบดี พ.ศ. 2562 หมวด 2 งบประมาณ การเงิน การบัญชี การพัสดุ และการตรวจสอบ ส่วนที่ 1 การบริหารด้วยระบบงบประมาณ การเงิน การบัญชี และพัสดุและการตรวจสอบของมหาวิทยาลัย ข้อ 23 และ ข้อ 2</p>",
+                "identity-card2-title": "วัตถุประสงค์การจัดตั้ง",
+                "identity-card2-p": "<p>1. เพื่อเป็นหน่วยงานสนับสนุนส่วนงานของมหาวิทยาลัยในการปฏิบัติงานบนระบบบริหารทรัพยากรองค์กร (SU-ERP) และระบบที่เกี่ยวข้อง</p><p>2. เพื่อเป็นหน่วยงานฝึกอบรมและพัฒนาบุคลากรในด้านการใช้ระบบบริหารทรัพยากรองค์กร (SU-ERP) และระบบที่เกี่ยวข้อง</p><p>3. เพื่อเป็นหน่วยงานพัฒนาระบบบริหารทรัพยากรองค์กร (SU-ERP) โปรแกรม/แอปพลิเคชัน Non-SAP และสารสนเทศเพื่อการบริหารจัดการ</p><p>4. เพื่อเป็นหน่วยงานที่กำกับดูแล และกำหนดแนวทางในการพัฒนารวมไปถึงการเชื่อมต่อระบบบริหารทรัพยากรองค์กร (SU-ERP) และระบบที่เกี่ยวข้อง</p><p>5. เพื่อเป็นศูนย์ข้อมูลข่าวสารระบบบริหารทรัพยากรองค์กร (SU-ERP) และระบบที่เกี่ยวข้อง</p>",
+                "identity-card3-title": "พันธกิจ",
+                "identity-card3-p": "<p>1. ส่งเสริม สนับสนุน และให้คำปรึกษาระบบบริหารทรัพยากรองค์กร (SU-ERP) โปรแกรม/แอปพลิเคชัน Non-SAP และสารสนเทศเพื่อการบริหารจัดการ</p><p>2. ให้บริการระบบบริหารทรัพยากรองค์กร (SU-ERP) โปรแกรม/แอปพลิเคชัน Non-SAP และสารสนเทศเพื่อการบริหารจัดการ</p><p>3. พัฒนาระบบบริหารทรัพยากรองค์กร (SU-ERP) โปรแกรม/แอปพลิเคชัน Non-SAP และสารสนเทศเพื่อการบริหารจัดการ</p><p>4. กำกับดูแลการบริหารจัดการศูนย์ฯ และทรัพยากรที่เกี่ยวข้องกับระบบบริหารทรัพยากรองค์กร (SU-ERP) โปรแกรม/แอปพลิเคชัน Non-SAP และสารสนเทศเพื่อการบริหารจัดการ</p>",
+                "identity-card4-title": "ภารกิจ",
+                "identity-card4-p": "<p>1. ภารกิจพัฒนาระบบบริหารทรัพยากรองค์กร</p><p>2. ภารกิจพัฒนาระบบแอปพลิเคชันและฐานข้อมูล</p><p>3. ภารกิจสารสนเทศเพื่อการบริหาร</p>",
+                "identity-card5-title": "ตัวชี้วัดความสำเร็จ",
+                "identity-card5-p": "<p>1. ระดับความสำเร็จในการดำเนินงาน</p><p>2. ร้อยละความพึงพอใจของผู้ใช้บริการ</p><p>3. ร้อยละของการทำงานอย่างต่อเนื่องของระบบ SU-ERP โปรแกรม/แอปพลิเคชัน Non-SAP</p>",
+                "identity-card6-title": "ผลกระทบต่อภารกิจ<br />ของมหาวิทยาลัย",
+                "identity-card6-p": "ตอบสนองต่อแผนกลยุทธ์มหาวิทยาลัยศิลปากร พ.ศ. 2567 – 2570 กำหนดโครงการสำคัญ (Milestone Projects) ระยะ 4 ปี พ.ศ. 2567 – 2570 โครงการที่ 1: โครงการพัฒนามหาวิทยาลัยเป็น Digital University การปรับ/พัฒนาระบบงาน สร้างฐานข้อมูลกลาง Big Data Platform เชื่อมโยงระบบงานหลัก (Core System) ทุกระบบที่สำคัญ เช่น REG, ERP, MIS, RIS เพื่อเพิ่มประสิทธิภาพและประสิทธิผลของการทำงาน การวิเคราะห์ สังเคราะห์ และคาดการณ์ของงานประจำและการตัดสินใจของผู้บริหาร",
+                "orgchart-heading1": "โครงสร้างหน่วยงาน/การจัดองค์กร",
+                "orgchart-heading2": "โครงสร้างการบริหารและอัตรากำลัง",
+                "orgchart-modal-caption": "คลิกเพื่อขยายรูป",
+                "personnel-title": "บุคลากร",
+                "exec-sarawut-name": "นายศราวุธ หุ่นกลัด",
+                "exec-sarawut-title": "นักวิชาการอุดมศึกษาปฏิบัติการ",
+                "exec-sarawut-role": "รองผู้อำนวยการศูนย์บริหารจัดการข้อมูลทรัพยากร<br />มหาวิทยาลัยศิลปากร ฝ่ายทรัพยากรองค์กร",
+                "exec-boonma-name": "นางสาวบุญมา เพ่งซ่วน",
+                "exec-boonma-title": "นักวิชาการคอมพิวเตอร์ชำนาญการ",
+                "exec-boonma-role": "ผู้อำนวยการศูนย์บริหารจัดการข้อมูลทรัพยากรมหาวิทยาลัยศิลปากร",
+                "exec-pornchai-name": "นายพรชัย กุศลพลาเลิศ",
+                "exec-pornchai-title": "นักคอมพิวเตอร์ชำนาญการ",
+                "exec-pornchai-role": "รองผู้อำนวยการศูนย์บริหารจัดการข้อมูลทรัพยากร<br />มหาวิทยาลัยศิลปากร ฝ่ายเทคโนโลยีสารสนเทศ",
+                "personnel-card-chanistha-name": "นางสาวชนิษฐา สนหลี",
+                "personnel-card-chanistha-role": "นักวิชาการอุดมศึกษาปฏิบัติการ",
+                "personnel-card-thivawan-name": "นางสาวทิวาวรรณ คำเวียง",
+                "personnel-card-thivawan-role": "นักพัสดุปฏิบัติการ",
+                "personnel-card-rattaya-name": "นางสาวรัฐยา บรรดาศักดิ์",
+                "personnel-card-rattaya-role": "นักพัสดุปฏิบัติการ",
+                "personnel-card-rattawan-name": "นางสาวรัตน์ตะวัน ภิญโญ",
+                "personnel-card-rattawan-role": "นักวิชาการอุดมศึกษาปฏิบัติการ",
+                "personnel-card-araya-name": "นางสาวอารยา เตมีศิลปิน",
+                "personnel-card-araya-role": "นักวิชาการอุดมศึกษาปฏิบัติการ",
+                "personnel-card-rujiphas-name": "นายรุจิภาส เพ็ชรวิชิต",
+                "personnel-card-rujiphas-role": "นักวิชาการอุดมศึกษาปฏิบัติการ",
+                "personnel-card-apiwat-name": "นายอภิวัฒน์ ตันทอง",
+                "personnel-card-apiwat-role": "นักคอมพิวเตอร์ปฏิบัติการ",
+                "personnel-card-narukawin-name": "นายนฤกวินทร์ ประจันทร์นวล",
+                "personnel-card-narukawin-role": "นักคอมพิวเตอร์ปฏิบัติการ",
+                "personnel-card-navanthorn-name": "นายนวันธร ภารังกูล",
+                "personnel-card-navanthorn-role": "นักเทคโนโลยีสารสนเทศปฏิบัติการ",
+                "operation-title": "การดำเนินงาน",
+                "km-title": "การจัดการความรู้",
+                "km-desc": "ระบบฐานความรู้ (Knowledge Base)",
+                "services-title": "ระบบสารสนเทศ",
+                "services-p": "ระบบบริหารทรัพยากรองค์กร (SU-ERP) แอปพลิเคชัน (Non-SAP) <br/>และสารสนเทศเพื่อการบริหารจัดการ",
+                "fm-title": "ระบบบริหารงบประมาณ",
+                "co-title": "ระบบบัญชีบริหาร",
+                "mm-title": "ระบบบริหารคลังวัสดุ",
+                "fi-title": "ระบบบัญชีการเงิน",
+                "fi-ap": "ระบบบัญชีเจ้าหนี้",
+                "fi-gl": "ระบบบัญชีแยกประเภททั่วไป",
+                "fi-aa": "ระบบบัญชีสินทรัพย์",
+                "fi-ar": "ระบบบัญชีลูกหนี้",
+                "hrm-title": "ระบบงานทรัพยากรมนุษย์",
+                "hrm-bn": "ระบบสวัสดิการ",
+                "hrm-pa": "ระบบบริหารทรัพยากรบุคคล",
+                "hrm-py": "ระบบบัญชีเงินเดือน",
+                "contact-title": "ติดต่อเรา",
+                "contact-centre-name": "ศูนย์บริหารจัดการข้อมูลทรัพยากร มหาวิทยาลัยศิลปากร",
+                "address-title": "สถานที่ตั้ง",
+                "address-desc": "ศูนย์บริหารจัดการข้อมูลทรัพยากร มหาวิทยาลัยศิลปากร<br/>เลขที่ 215 อาคารสำนักงานอธิการบดี ชั้น 8 ถนนบรมราชชนนี แขวงตลิ่งชัน เขตตลิ่งชัน กรุงเทพฯ 10170",
+                "phone-title": "โทรศัพท์",
+                "phone-desc": "ภายใน: 100309",
+                "email-title": "อีเมล",
+                "search-placeholder": "ค้นหาเนื้อหา, ข่าวสาร, บริการ หรือบุคลากร...",
+                "search-title-const": "เมนูคงที่และระบบสารสนเทศ",
+                "search-title-news": "ข่าวสารและประกาศจากศูนย์ฯ",
+                "search-not-found": "ไม่พบผลลัพธ์การค้นหาที่ตรงกับคำว่า",
+                "info-title": "ข้อมูลเพิ่มเติม",
+                "close-btn-text": "ปิดหน้าต่าง",
+                "read-more-text": "อ่านต่อ"
+            },
+            en: {
+                "logo-title": "Resource Information Management Centre",
+                "logo-sub": "Silpakorn University",
+                "nav-home": "Home",
+                "nav-news": "News & PR",
+                "nav-services": "Information Systems",
+                "nav-about": "About Us",
+                "nav-contact": "Contact Us",
+                "nav-group-org": "Organization Info",
+                "nav-group-op": "Operations",
+                "nav-history": "History of the Organization",
+                "nav-identity": "Identity",
+                "nav-org-chart": "Organizational structure",
+                "nav-personnel": "Personnel",
+                "nav-km": "Knowledge Management",
+                "hero-title": "Silpakorn University Enterprise Resource Planning Centre",
+                "hero-box-title": "Inquire info or report system issues?",
+                "hero-btn-chatbot": "AI Chatbot",
+                "hero-btn-support": "Technical Support Team",
+                "news-heading": "News & Public Relations",
+                "news-btn-all": "View All",
+                "news-filter-all": "All",
+                "news-filter-pr": "Public Relations",
+                "news-filter-act": "Events & Projects",
+                "news-desc": "Latest news, announcements, activities and projects",
+                "about-title": "About Us",
+                "history-title": "History of the Organization",
+                "history-p1": "Silpakorn University initiated the development and deployment of the Silpakorn Enterprise Resource Planning (SU-ERP) system to replace the old SU-MIS system, aiming to establish a centralized resource information system for budgeting, inventory, finance, and accounting. The project began in October 2017. The system officially went live on January 1, 2019, featuring four core modules: Financial Accounting, Fund Management, Material Management, and Controlling.",
+                "history-p2": "Subsequently, the university established 'University Resource Management' under the Office of the President on December 21, 2018, to support operational procedures on the SU-ERP system, provide guidance, consultation, and workshops for users and executives, and coordinate system connectivity across all university sectors.",
+                "history-p3": "In January 2020, SU-ERP HRM went live to manage organization structure, personnel administration, time management, and payroll. In February 2022, SU-ERP HRM2 launched additional benefits and payroll features, pushing Silpakorn University further into digital transformation.",
+                "history-p4": "Following the 2024-2027 Strategic Plan of Silpakorn University to become a Digital University, the administration restructured university resource management by dissolving the previous department and establishing the Silpakorn University Enterprise Resource Planning Centre (SU-ERP Centre).",
+                "history-p5": "During the University Council meeting 10/2027 on October 16, 2027, the council officially approved the establishment of the Silpakorn University Enterprise Resource Planning Centre, marking a major milestone in centralized administration.",
+                "identity-card1-title": "Organization",
+                "identity-card1-p": "<p class='text-su-text font-semibold mb-2'>Resource Information Management Centre, Silpakorn University</p><p class='text-su-text font-medium mb-4'>Silpakorn University Enterprise Resource Planning Centre</p><p class='text-sm text-justify'>The organization is governed in accordance with the regulations of Silpakorn University concerning the administration of internal centers or other designated bodies established under specific missions or strategies of the Office of the President, B.E. 2562.</p>",
+                "identity-card2-title": "Objectives of Establishment",
+                "identity-card2-p": "<p>1. To act as a support unit for university sectors operating on the Enterprise Resource Planning (SU-ERP) system and related platforms.</p><p>2. To train and develop personnel in utilizing the Enterprise Resource Planning (SU-ERP) and related systems.</p><p>3. To develop Enterprise Resource Planning (SU-ERP) systems, Non-SAP applications, and administrative information systems.</p><p>4. To govern and establish development guidelines as well as connect Enterprise Resource Planning (SU-ERP) and related systems.</p><p>5. To serve as an information hub for the Enterprise Resource Planning (SU-ERP) system and related operations.</p>",
+                "identity-card3-title": "Mission",
+                "identity-card3-p": "<p>1. Promote, support, and advise the Enterprise Resource Planning (SU-ERP) system, Non-SAP programs/applications, and administrative information.</p><p>2. Provide service for Enterprise Resource Planning (SU-ERP) systems, Non-SAP programs/applications, and administrative information.</p><p>3. Develop Enterprise Resource Planning (SU-ERP) systems, Non-SAP applications, and administrative information.</p><p>4. Govern the management of the ERP Centre and related resources including SU-ERP, Non-SAP apps, and administrative information.</p>",
+                "identity-card4-title": "Task Missions",
+                "identity-card4-p": "<p>1. Enterprise Resource Planning System Development Mission</p><p>2. Application and Database System Development Mission</p><p>3. Information for Management and Administration Mission</p>",
+                "identity-card5-title": "Success Indicators",
+                "identity-card5-p": "<p>1. Level of operational success and milestones achieved</p><p>2. Percentage of user satisfaction for administrative services</p><p>3. Continuous uptime percentage of SU-ERP and Non-SAP applications</p>",
+                "identity-card6-title": "Impact on University<br />Mission",
+                "identity-card6-p": "Responds directly to Silpakorn University B.E. 2567 - 2570 Strategic Plan, supporting the Milestone Projects of digital transformation. It integrates core database systems (REG, ERP, MIS, RIS) to improve regular analysis, predictive modeling, and support executive decision-making.",
+                "orgchart-heading1": "Organization and Structural Unit Structure",
+                "orgchart-heading2": "Administration and Manpower Structure",
+                "orgchart-modal-caption": "Click to expand",
+                "personnel-title": "Personnel",
+                "exec-sarawut-name": "Mr. Sarawut Hunklad",
+                "exec-sarawut-title": "Higher Education Academic Officer",
+                "exec-sarawut-role": "Deputy Director of SU-ERP Centre,<br />Enterprise Resources Division",
+                "exec-boonma-name": "Miss Boonma Pengsuan",
+                "exec-boonma-title": "Computer Technical Officer, Professional Level",
+                "exec-boonma-role": "Director of Resource Information Management Centre, Silpakorn University",
+                "exec-pornchai-name": "Mr. Pornchai Kusolpalalert",
+                "exec-pornchai-title": "Computer Specialist, Professional Level",
+                "exec-pornchai-role": "Deputy Director of SU-ERP Centre,<br />Information Technology Division",
+                "personnel-card-chanistha-name": "Miss Chanistha Sonlee",
+                "personnel-card-chanistha-role": "Higher Education Academic Officer",
+                "personnel-card-thivawan-name": "Miss Thivawan Khamwiang",
+                "personnel-card-thivawan-role": "Procurement Officer",
+                "personnel-card-rattaya-name": "Miss Rattaya Bandasak",
+                "personnel-card-rattaya-role": "Procurement Officer",
+                "personnel-card-rattawan-name": "Miss Rattawan Pinyo",
+                "personnel-card-rattawan-role": "Higher Education Academic Officer",
+                "personnel-card-araya-name": "Miss Araya Temeesilpin",
+                "personnel-card-araya-role": "Higher Education Academic Officer",
+                "personnel-card-rujiphas-name": "Mr. Rujiphas Phetwichit",
+                "personnel-card-rujiphas-role": "Higher Education Academic Officer",
+                "personnel-card-apiwat-name": "Mr. Apiwat Tantong",
+                "personnel-card-apiwat-role": "Computer Technical Officer",
+                "personnel-card-narukawin-name": "Mr. Narukawin Prachannuan",
+                "personnel-card-narukawin-role": "Computer Technical Officer",
+                "personnel-card-navanthorn-name": "Mr. Navanthorn Pharangkoon",
+                "personnel-card-navanthorn-role": "Information Technology Officer",
+                "operation-title": "Operations",
+                "km-title": "Knowledge Management",
+                "km-desc": "Knowledge Base System",
+                "services-title": "Information Systems",
+                "services-p": "Enterprise Resource Planning (SU-ERP) Non-SAP Applications <br/>and Management Information Systems (MIS)",
+                "fm-title": "Fund Management",
+                "co-title": "Controlling",
+                "mm-title": "Material Management",
+                "fi-title": "Financial Accounting",
+                "fi-ap": "Accounts Payable",
+                "fi-gl": "General Ledger",
+                "fi-aa": "Asset Accounting",
+                "fi-ar": "Accounts Receivable",
+                "hrm-title": "Human Capital Management",
+                "hrm-bn": "Benefits Administration",
+                "hrm-pa": "Personnel Administration",
+                "hrm-py": "Payroll Systems",
+                "contact-title": "Contact Us",
+                "contact-centre-name": "Resource Information Management Centre, Silpakorn University",
+                "address-title": "Location",
+                "address-desc": "Resource Information Management Centre, Silpakorn University<br/>215 Office of the President Building, 8th Floor, Borommaratchachonnani Road, Taling Chan, Bangkok 10170",
+                "phone-title": "Telephone",
+                "phone-desc": "Internal Ext: 100309",
+                "email-title": "Email",
+                "search-placeholder": "Search content, news, services, or personnel...",
+                "search-title-const": "Static Pages and ERP Systems",
+                "search-title-news": "News & Announcements",
+                "search-not-found": "No results match",
+                "info-title": "Information Details",
+                "close-btn-text": "Close Window",
+                "read-more-text": "Read More"
+            }
+        };
+
+        let currentLang = localStorage.getItem('su_erp_language') || 'th';
+
+        // --- LANGUAGE SWITCHER CONTROLLER ---
+        function applyLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('su_erp_language', lang);
+
+            const thButtons = document.querySelectorAll('[id^="lang-th-btn"]');
+            const enButtons = document.querySelectorAll('[id^="lang-en-btn"]');
+
+            if (lang === 'th') {
+                thButtons.forEach(btn => {
+                    btn.className = "px-2.5 py-1 text-xs font-bold rounded-full transition-all duration-300 bg-su-accent text-white shadow-sm";
+                });
+                enButtons.forEach(btn => {
+                    btn.className = "px-2.5 py-1 text-xs font-bold rounded-full transition-all duration-300 text-su-light hover:text-su-accent hover:bg-su-secondary/30";
+                });
+            } else {
+                enButtons.forEach(btn => {
+                    btn.className = "px-2.5 py-1 text-xs font-bold rounded-full transition-all duration-300 bg-su-accent text-white shadow-sm";
+                });
+                thButtons.forEach(btn => {
+                    btn.className = "px-2.5 py-1 text-xs font-bold rounded-full transition-all duration-300 text-su-light hover:text-su-accent hover:bg-su-secondary/30";
+                });
+            }
+
+            document.querySelectorAll('[data-translate]').forEach(el => {
+                const key = el.getAttribute('data-translate');
+                if (translations[lang] && translations[lang].hasOwnProperty(key)) {
+                    el.innerHTML = translations[lang][key];
+                }
+            });
+
+            document.querySelectorAll('[data-translate-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-translate-placeholder');
+                if (translations[lang] && translations[lang].hasOwnProperty(key)) {
+                    el.placeholder = translations[lang][key];
+                }
+            });
+
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+
+            if (typeof refreshAllViews === 'function') {
+                refreshAllViews();
+            }
+        }
+
+        // --- ORG CHART MODAL LOGIC ---
+        function openOrgModal(imageSrc, title) {
+            const modal = document.getElementById('org-chart-modal');
+            const panel = document.getElementById('org-modal-panel');
+            const modalImg = document.getElementById('org-modal-image');
+            const modalTitle = document.getElementById('org-modal-title');
+
+            if (modalImg) modalImg.src = imageSrc;
+            if (modalTitle) modalTitle.textContent = title;
+
+            if (modal && panel) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                
+                if (window.lucide) {
+                    lucide.createIcons();
+                }
+
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    panel.classList.remove('scale-95');
+                    panel.classList.add('scale-100');
+                }, 10);
+
+                document.body.style.overflow = 'hidden'; 
+            }
+        }
+
+        function closeOrgModal() {
+            const modal = document.getElementById('org-chart-modal');
+            const panel = document.getElementById('org-modal-panel');
+
+            if (modal && panel) {
+                modal.classList.add('opacity-0');
+                panel.classList.remove('scale-100');
+                panel.classList.add('scale-95');
+
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    document.body.style.overflow = ''; 
+                }, 250);
+            }
+        }
+
+        // --- SPA ROUTING LOGIC ---
+        function navigate() {
+            let fullHash = window.location.hash || '#home';
+            let hashParts = fullHash.split('/');
+            let activePageId = hashParts[0].replace('#', '').split('?')[0];
+            let activeSectionId = hashParts[1]; 
+            
+            const pages = ['home', 'news', 'about', 'services', 'contact'];
+            if(!pages.includes(activePageId)) activePageId = 'home';
+            
+            // ซ่อนทุกหน้า
+            pages.forEach(p => {
+                const el = document.getElementById('page-' + p);
+                if(el) el.classList.add('hidden');
+            });
+
+            // โชว์หน้าที่เลือก
+            const targetEl = document.getElementById('page-' + activePageId);
+            if(targetEl) targetEl.classList.remove('hidden');
+
+            // เปลี่ยน Style ของปุ่มเมนูด้านบน
+            document.querySelectorAll('.nav-link').forEach(link => {
+                let href = link.getAttribute('href');
+                if(href === '#' + activePageId || href.startsWith('#' + activePageId + '/')) {
+                    link.classList.remove('text-su-text');
+                    link.classList.add('text-su-accent', 'font-bold');
+                } else {
+                    link.classList.add('text-su-text');
+                    link.classList.remove('text-su-accent', 'font-bold');
+                }
+            });
+
+            // การเลื่อนหน้าจอ (Smooth Scroll)
+            if (activeSectionId) {
+                setTimeout(() => {
+                    const sectionEl = document.getElementById('section-' + activeSectionId);
+                    if (sectionEl) {
+                        sectionEl.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }, 50); 
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        window.addEventListener('hashchange', navigate);
+
+        // --- CAROUSEL LOGIC ---
+        function initCarousel() {
+            const slides = document.querySelectorAll('.carousel-slide');
+            const dots = document.querySelectorAll('.carousel-dot');
+            if(slides.length === 0) return;
+
+            let currentSlide = 0;
+
+            function showSlide(index) {
+                slides.forEach((slide, i) => {
+                    slide.classList.remove('opacity-100', 'z-10');
+                    slide.classList.add('opacity-0', 'z-0');
+                    
+                    if(dots[i]) {
+                        dots[i].classList.remove('bg-white', 'w-8');
+                        dots[i].classList.add('bg-white/40', 'w-2.5');
+                    }
+                });
+                
+                slides[index].classList.remove('opacity-0', 'z-0');
+                slides[index].classList.add('opacity-100', 'z-10');
+                
+                if(dots[index]) {
+                    dots[index].classList.remove('bg-white/40', 'w-2.5');
+                    dots[index].classList.add('bg-white', 'w-8');
+                }
+            }
+
+            function nextSlide() {
+                currentSlide = (currentSlide + 1) % slides.length;
+                showSlide(currentSlide);
+            }
+
+            let slideInterval = setInterval(nextSlide, 4000);
+
+            const carouselEl = document.getElementById('hero-carousel');
+            if (carouselEl) {
+                carouselEl.addEventListener('mouseenter', () => clearInterval(slideInterval));
+                carouselEl.addEventListener('mouseleave', () => { slideInterval = setInterval(nextSlide, 4000); });
+            }
+
+            dots.forEach((dot, index) => {
+                dot.addEventListener('click', () => {
+                    currentSlide = index;
+                    showSlide(currentSlide);
+                    clearInterval(slideInterval);
+                    slideInterval = setInterval(nextSlide, 4000);
+                });
+            });
+        }
+
+        // --- MAIN APP INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', function() {
+            navigate(); 
+            initCarousel();
+            
+            // เรียกประยุกต์ใช้ภาษาก่อนโหลดฐานข้อมูล
+            applyLanguage(currentLang);
+            setTimeout(loadDatabase, 300);
+
+            // --- DATABASE LOGIC (News Feed) ---
+            const DB_KEY = 'su_erp_news_db';
+            
+            const defaultNews = [
+                { 
+                    id: 1, 
+                    title: "อบรมการใช้งานระบบ ERP โมดูลเบื้องต้น", 
+                    titleEn: "Basic ERP Module Training Workshop",
+                    summary: "สร้างความเข้าใจและฝึกปฏิบัติการใช้งานระบบต่างๆ เพื่อให้บุคลากรนำไปประยุกต์ใช้ได้จริง", 
+                    summaryEn: "Building understanding and hands-on practice in utilizing core ERP modules.",
+                    fullContent: "<h2>โครงการอบรมเชิงปฏิบัติการ SU-ERP</h2><p><br></p><p>ศูนย์บริหารจัดการข้อมูลทรัพยากร ขอเชิญชวนบุคลากรมหาวิทยาลัยศิลปากร เข้าร่วมโครงการอบรมเชิงปฏิบัติการ การใช้งานระบบ ERP เบื้องต้น เพื่อเสริมสร้างทักษะและความเข้าใจใน:</p><ul><li>ระบบบัญชี (FI)</li><li>ระบบพัสดุ (MM)</li><li>ระบบงบประมาณ (FM)</li></ul><p><br></p><p><strong>สถานที่:</strong> ห้องประชุมคอมพิวเตอร์ สำนักดิจิทัลเทคโนโลยี</p><p>ผู้สนใจสามารถลงทะเบียนได้ตั้งแต่วันนี้ถึง 10 มีนาคม 2026</p>", 
+                    fullContentEn: "<h2>SU-ERP Operational Workshop</h2><p><br></p><p>Resource Information Management Centre cordially invites Silpakorn University personnel to join our practical ERP workshop covering:</p><ul><li>Financial Accounting (FI)</li><li>Material Management (MM)</li><li>Fund Management (FM)</li></ul><p><br></p><p><strong>Venue:</strong> Computer Meeting Room, Bureau of Digital Technology</p>",
+                    date: "12 มี.ค. 2026", 
+                    dateEn: "12 Mar 2026",
+                    category: "กิจกรรมและโครงการ", 
+                    categoryEn: "Events & Projects",
+                    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" 
+                },
+                { 
+                    id: 2, 
+                    title: "อัปเดตระบบบัญชีการเงิน (FI) รองรับมาตรฐานใหม่", 
+                    titleEn: "Financial Accounting (FI) System Update to Support New Standards",
+                    summary: "ศูนย์ฯ ได้ดำเนินการปรับปรุงระบบ FI ให้สอดคล้องกับมาตรฐานการบัญชีภาครัฐฉบับล่าสุด", 
+                    summaryEn: "The ERP Centre has improved the FI module to conform with the latest public accounting standards.",
+                    fullContent: "<h2>ประกาศแจ้งปิดปรับปรุงระบบ</h2><p>แจ้งการปิดปรับปรุงระบบบัญชีการเงิน (FI) เป็นการชั่วคราว ในวันเสาร์ที่ 7 มีนาคม 2026 เวลา 09.00 น. ถึง 12.00 น. เพื่อทำการอัปเดต Patch ตามมาตรฐานการบัญชีภาครัฐฉบับใหม่</p><p><br></p><p>ขออภัยในความไม่สะดวกมา ณ ที่นี้ หากมีข้อสงสัยติดต่อเบอร์ภายใน 100309</p>", 
+                    fullContentEn: "<h2>System Maintenance Announcement</h2><p>Please be informed that the Financial Accounting (FI) system will be temporarily down on Saturday, March 7, 2026, from 09:00 to 12:00 for key security patch updates.</p><p><br></p><p>We apologize for any inconvenience caused. Contact Ext. 100309 for assistance.</p>",
+                    date: "5 มี.ค. 2026", 
+                    dateEn: "5 Mar 2026",
+                    category: "ข่าวประชาสัมพันธ์", 
+                    categoryEn: "Public Relations",
+                    image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" 
+                },
+                { 
+                    id: 3, 
+                    title: "คู่มือการใช้งานระบบสำหรับบุคลากรใหม่", 
+                    titleEn: "SU-ERP Operational Manual for New University Personnel",
+                    summary: "ดาวน์โหลดคู่มือการเข้าระบบและเริ่มใช้งาน ERP เบื้องต้นสำหรับพนักงานใหม่", 
+                    summaryEn: "Download step-by-step entry guide and introductory manual to start using ERP services.",
+                    fullContent: "<p>สำหรับบุคลากรบรรจุใหม่ สามารถดาวน์โหลดคู่มือการเข้าใช้งานระบบ ERP เบื้องต้นได้ที่ระบบ KM...</p>", 
+                    fullContentEn: "<p>New members can completely download the operational handbook to access basic ERP modules on the KM platform...</p>",
+                    date: "1 มี.ค. 2026", 
+                    dateEn: "1 Mar 2026",
+                    category: "ข่าวประชาสัมพันธ์", 
+                    categoryEn: "Public Relations",
+                    image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" 
+                }
+            ];
+
+            let globalNewsData = [];
+
+            function getCatColor(cat) {
+                if(cat === 'กิจกรรมและโครงการ' || cat === 'Events & Projects') return 'text-su-accent border-su-accent/30';
+                if(cat === 'ข่าวประชาสัมพันธ์' || cat === 'Public Relations') return 'text-emerald-600 border-emerald-200';
+                return 'text-orange-600 border-orange-200';
+            }
+
+            function loadDatabase() {
+                const stored = localStorage.getItem(DB_KEY);
+                try {
+                    globalNewsData = stored ? JSON.parse(stored) : [...defaultNews];
+                } catch(e) {
+                    console.warn('su-erp: ข้อมูลใน localStorage เสียหาย รีเซ็ตเป็นค่าเริ่มต้น', e);
+                    globalNewsData = [...defaultNews];
+                }
+                if(!stored) {
+                    globalNewsData = [...defaultNews];
+                    localStorage.setItem(DB_KEY, JSON.stringify(globalNewsData));
+                }
+                refreshAllViews();
+            }
+
+            window.loadDatabase = loadDatabase;
+
+            function createNewsCard(news) {
+                const title = currentLang === 'th' ? news.title : (news.titleEn || news.title);
+                const summary = currentLang === 'th' ? news.summary : (news.summaryEn || news.summary);
+                const date = currentLang === 'th' ? news.date : (news.dateEn || news.date);
+                const category = currentLang === 'th' ? news.category : (news.categoryEn || news.category);
+                const readText = translations[currentLang]["read-more-text"];
+
+                return `
+                    <article class="bg-white rounded-3xl overflow-hidden shadow-sm border border-su-secondary hover:shadow-xl hover:border-su-accent transition-all duration-300 flex flex-col group">
+                        <div class="h-52 relative overflow-hidden bg-su-base border-b border-su-secondary">
+                            <img src="${news.image}" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute top-4 left-4 text-xs font-bold px-3 py-1.5 rounded-full bg-white border shadow-sm ${getCatColor(category)} font-heading">${category}</div>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col">
+                            <h3 class="text-xl font-bold text-su-text mb-3 line-clamp-2 group-hover:text-su-accent transition-colors font-heading">${title}</h3>
+                            <p class="text-su-light text-sm mb-6 line-clamp-3">${summary}</p>
+                            <div class="flex justify-between items-center pt-4 border-t border-su-secondary mt-auto">
+                                <span class="text-xs text-su-light"><i data-lucide="calendar" class="w-3 h-3 inline"></i> ${date}</span>
+                                <button type="button" class="text-su-accent text-sm font-bold flex items-center gap-1 hover:underline js-read-news font-heading" data-id="${news.id}">${readText} <i data-lucide="arrow-right" class="w-3 h-3"></i></button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }
+
+            function renderFrontend(data) {
+                const homeContainer = document.getElementById('home-news-container');
+                const pageContainer = document.getElementById('page-news-container');
+                const noDataHtml = `<div class="col-span-full text-center py-10 text-su-light" data-translate="search-not-found">ไม่พบข้อมูล</div>`;
+
+                if (homeContainer) {
+                    const homeData = data.slice(0, 3);
+                    homeContainer.innerHTML = homeData.length === 0 ? noDataHtml : homeData.map(createNewsCard).join('');
+                }
+
+                if (pageContainer) {
+                    pageContainer.innerHTML = data.length === 0 ? noDataHtml : data.map(createNewsCard).join('');
+                }
+                
+                if (window.lucide) {
+                    lucide.createIcons();
+                }
+            }
+
+            function refreshAllViews() { 
+                renderFrontend(globalNewsData); 
+            }
+
+            window.refreshAllViews = refreshAllViews;
+
+            // --- NEWS POPUP DETAIL ---
+            const modal = document.getElementById('custom-modal'), modalPanel = document.getElementById('modal-panel');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
+            let lastFocus;
+
+            function showModalObj(title, msg, isEnc, cat, date, icon, img) {
+                lastFocus = document.activeElement;
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-icon').setAttribute('data-lucide', icon);
+                
+                document.getElementById('modal-message').innerHTML = msg;
+                
+                const meta = document.getElementById('modal-meta'), imgCont = document.getElementById('modal-image-container');
+                if (cat && date) {
+                    document.getElementById('modal-category').textContent = cat; document.getElementById('modal-category').className = `px-3 py-1 rounded-full text-xs font-bold bg-white border ${getCatColor(cat)} font-heading`;
+                    document.getElementById('modal-date').innerHTML = `<i data-lucide="calendar" class="w-3 h-3"></i> ${date}`;
+                    meta.classList.remove('hidden'); meta.classList.add('flex');
+                } else { meta.classList.add('hidden'); meta.classList.remove('flex'); }
+
+                if (img) { document.getElementById('modal-image').src = img; imgCont.classList.remove('hidden'); } else { imgCont.classList.add('hidden'); }
+
+                if (window.lucide) {
+                    lucide.createIcons(); 
+                }
+                modal.setAttribute('aria-hidden', 'false');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+                setTimeout(() => { modal.classList.remove('opacity-0'); modalPanel.classList.remove('scale-95'); modalPanel.classList.add('scale-100'); modalCloseBtn.focus();}, 10);
+            }
+
+            function closeModal() {
+                modal.classList.add('opacity-0'); modalPanel.classList.remove('scale-100'); modalPanel.classList.add('scale-95');
+                setTimeout(() => { 
+                    modal.classList.add('hidden'); 
+                    modal.classList.remove('flex');
+                    modal.setAttribute('aria-hidden', 'true');
+                    document.body.style.overflow = '';
+                    if(lastFocus) lastFocus.focus(); 
+                }, 300);
+            }
+
+            modalCloseBtn?.addEventListener('click', closeModal); 
+            document.getElementById('modal-x-btn')?.addEventListener('click', closeModal); 
+            document.getElementById('modal-backdrop')?.addEventListener('click', closeModal);
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+                if (e.key === 'Escape' && !document.getElementById('org-chart-modal').classList.contains('hidden')) closeOrgModal();
+            });
+
+            document.body.addEventListener('click', e => {
+                const readBtn = e.target.closest('.js-read-news');
+                const simpleBtn = e.target.closest('.js-modal-simple');
+                
+                if (readBtn) {
+                    e.preventDefault();
+                    const article = globalNewsData.find(n => n.id === parseInt(readBtn.getAttribute('data-id')));
+                    if(article) {
+                        const title = currentLang === 'th' ? article.title : (article.titleEn || article.title);
+                        const fullContent = currentLang === 'th' ? article.fullContent : (article.fullContentEn || article.fullContent);
+                        const category = currentLang === 'th' ? article.category : (article.categoryEn || article.category);
+                        const date = currentLang === 'th' ? article.date : (article.dateEn || article.date);
+                        showModalObj(title, fullContent, false, category, date, 'newspaper', article.image);
+                    }
+                } else if (simpleBtn) {
+                    e.preventDefault();
+                    showModalObj(
+                        simpleBtn.getAttribute('data-modal-title'), 
+                        simpleBtn.getAttribute('data-modal-message'), 
+                        false, null, null, 
+                        simpleBtn.getAttribute('data-modal-icon') || 'info', 
+                        simpleBtn.getAttribute('data-modal-image')
+                    );
+                }
+            });
+
+            // --- FILTER ---
+            document.querySelectorAll('#news-filters button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#news-filters button').forEach(b => { 
+                        b.classList.remove('bg-su-accent', 'text-white', 'border-su-accent'); 
+                        b.classList.add('bg-white', 'text-su-light', 'border-su-secondary'); 
+                    });
+                    btn.classList.remove('bg-white', 'text-su-light', 'border-su-secondary');
+                    btn.classList.add('bg-su-accent', 'text-white', 'border-su-accent');
+                    const filter = btn.getAttribute('data-filter');
+                    
+                    let mappedFilter = filter;
+                    if (currentLang === 'en') {
+                        if (filter === 'ข่าวประชาสัมพันธ์') mappedFilter = 'Public Relations';
+                        if (filter === 'กิจกรรมและโครงการ') mappedFilter = 'Events & Projects';
+                    }
+                    
+                    renderFrontend(filter === 'all' ? globalNewsData : globalNewsData.filter(n => {
+                        const cat = currentLang === 'th' ? n.category : (n.categoryEn || n.category);
+                        return cat === mappedFilter;
+                    }));
+                });
+            });
+
+            // --- SEARCH SYSTEM LOGIC ---
+            const searchOverlay = document.getElementById('search-overlay');
+            const searchInput = document.getElementById('search-input');
+            const searchResults = document.getElementById('search-results');
+
+            function openSearch() {
+                searchOverlay.classList.remove('hidden');
+                searchOverlay.classList.add('flex');
+                setTimeout(() => {
+                    searchOverlay.classList.remove('opacity-0');
+                    searchInput.focus(); 
+                }, 10);
+                document.body.style.overflow = 'hidden'; 
+            }
+
+            function closeSearch() {
+                searchOverlay.classList.add('opacity-0');
+                setTimeout(() => {
+                    searchOverlay.classList.add('hidden');
+                    searchOverlay.classList.remove('flex');
+                    document.body.style.overflow = ''; 
+                    searchInput.value = ''; 
+                    searchResults.classList.add('hidden'); 
+                }, 300);
+            }
+
+            document.getElementById('desktop-search-btn')?.addEventListener('click', openSearch);
+            document.getElementById('mobile-search-btn')?.addEventListener('click', openSearch);
+            document.getElementById('close-search-btn')?.addEventListener('click', closeSearch);
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && !searchOverlay.classList.contains('hidden')) {
+                    closeSearch();
+                }
+            });
+
+            searchOverlay?.addEventListener('click', (e) => {
+                if (e.target === searchOverlay) {
+                    closeSearch();
+                }
+            });
+
+            searchInput?.addEventListener('input', (e) => {
+                const query = e.target.value.trim().toLowerCase();
+                if (query.length === 0) {
+                    searchResults.classList.add('hidden');
+                    return;
+                }
+
+                const newsFiltered = globalNewsData.filter(news => {
+                    const title = currentLang === 'th' ? news.title : (news.titleEn || news.title);
+                    const summary = currentLang === 'th' ? news.summary : (news.summaryEn || news.summary);
+                    const category = currentLang === 'th' ? news.category : (news.categoryEn || news.category);
+                    return title.toLowerCase().includes(query) ||
+                           summary.toLowerCase().includes(query) ||
+                           category.toLowerCase().includes(query);
+                });
+
+                const staticPages = [
+                    { titleTh: 'ความเป็นมาของหน่วยงาน', titleEn: 'History of the Organization', link: '#about/history', typeTh: 'เกี่ยวกับหน่วยงาน', typeEn: 'About Us' },
+                    { titleTh: 'อัตลักษณ์', titleEn: 'Identity', link: '#about/identity', typeTh: 'เกี่ยวกับหน่วยงาน', typeEn: 'About Us' },
+                    { titleTh: 'โครงสร้างการบริหารหน่วยงาน', titleEn: 'Organization Chart', link: '#about/org-chart', typeTh: 'เกี่ยวกับหน่วยงาน', typeEn: 'About Us' },
+                    { titleTh: 'บุคลากร', titleEn: 'Personnel', link: '#about/personnel', typeTh: 'เกี่ยวกับหน่วยงาน', typeEn: 'About Us' },
+                    { titleTh: 'การจัดการความรู้ (KM)', titleEn: 'Knowledge Management (KM)', link: '#about/actions', typeTh: 'การดำเนินงาน', typeEn: 'Operations' },
+                    { titleTh: 'ระบบบริหารงบประมาณ (Fund Management: FM)', titleEn: 'Fund Management System (FM)', link: '#services', typeTh: 'ระบบสารสนเทศ', typeEn: 'Information Systems' },
+                    { titleTh: 'ระบบบัญชีบริหาร (Controlling: CO)', titleEn: 'Controlling System (CO)', link: '#services', typeTh: 'ระบบสารสนเทศ', typeEn: 'Information Systems' },
+                    { titleTh: 'ระบบบริหารคลังวัสดุ (Material Management: MM)', titleEn: 'Material Management System (MM)', link: '#services', typeTh: 'ระบบสารสนเทศ', typeEn: 'Information Systems' },
+                    { titleTh: 'ระบบบัญชีการเงิน (Financial Accounting: FI)', titleEn: 'Financial Accounting System (FI)', link: '#services', typeTh: 'ระบบสารสนเทศ', typeEn: 'Information Systems' },
+                    { titleTh: 'ระบบงานทรัพยากรมนุษย์ (SU-ERP-HRM)', titleEn: 'Human Capital Management (SU-ERP-HRM)', link: '#services', typeTh: 'ระบบสารสนเทศ', typeEn: 'Information Systems' },
+                    { titleTh: 'สถานที่ตั้งและช่องทางการติดต่อเรา', titleEn: 'Location & Contact Details', link: '#contact', typeTh: 'ติดต่อเรา', typeEn: 'Contact Us' }
+                ];
+
+                const staticFiltered = staticPages.filter(p => {
+                    const title = currentLang === 'th' ? p.titleTh : p.titleEn;
+                    const type = currentLang === 'th' ? p.typeTh : p.typeEn;
+                    return title.toLowerCase().includes(query) || type.toLowerCase().includes(query);
+                });
+
+                let html = '';
+
+                if (staticFiltered.length > 0) {
+                    const menuTitle = translations[currentLang]["search-title-const"];
+                    html += `<div class="bg-su-secondary/40 px-5 py-2.5 text-xs font-bold text-su-light uppercase font-heading border-b border-su-secondary">${menuTitle}</div>`;
+                    staticFiltered.forEach(res => {
+                        const displayTitle = currentLang === 'th' ? res.titleTh : res.titleEn;
+                        const displayType = currentLang === 'th' ? res.typeTh : res.typeEn;
+                        html += `
+                            <a href="${res.link}" class="search-item block px-6 py-4 hover:bg-su-secondary/30 transition-colors" onclick="document.getElementById('close-search-btn').click()">
+                                <div class="font-bold text-su-text font-heading text-lg">${displayTitle}</div>
+                                <div class="text-xs text-su-accent font-medium mt-1"><i data-lucide="link" class="w-3 h-3 inline"></i> ${displayType}</div>
+                            </a>
+                        `;
+                    });
+                }
+
+                if (newsFiltered.length > 0) {
+                    const topBorderClass = staticFiltered.length > 0 ? 'border-t' : '';
+                    const newsTitle = translations[currentLang]["search-title-news"];
+                    html += `<div class="bg-su-secondary/40 px-5 py-2.5 text-xs font-bold text-su-light uppercase font-heading border-b border-su-secondary ${topBorderClass}">${newsTitle}</div>`;
+                    
+                    newsFiltered.forEach(res => {
+                        const displayTitle = currentLang === 'th' ? res.title : (res.titleEn || res.title);
+                        const displaySummary = currentLang === 'th' ? res.summary : (res.summaryEn || res.summary);
+                        html += `
+                            <button type="button" class="w-full text-left search-item block px-6 py-4 hover:bg-su-secondary/30 transition-colors js-read-news group" data-id="${res.id}" onclick="document.getElementById('close-search-btn').click()">
+                                <div class="font-bold text-su-text font-heading text-lg group-hover:text-su-accent transition-colors line-clamp-1">${displayTitle}</div>
+                                <div class="text-sm text-su-light line-clamp-2 mt-1">${displaySummary}</div>
+                            </button>
+                        `;
+                    });
+                }
+
+                if (html === '') {
+                    const notFoundText = translations[currentLang]["search-not-found"];
+                    html = `<div class="p-8 text-center text-su-light font-heading text-lg">${notFoundText} "${query}"</div>`;
+                }
+
+                searchResults.innerHTML = html;
+                searchResults.classList.remove('hidden');
+                
+                if (window.lucide) {
+                    lucide.createIcons();
+                }
+            });
+
+        });
+
+        // --- MOBILE MENU LOGIC ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isOpen = mobileMenu.classList.toggle('menu-open');
+                    
+                    const icon = mobileBtn.querySelector('i[data-lucide]');
+                    if (icon) {
+                        if (isOpen) {
+                            icon.setAttribute('data-lucide', 'x');
+                        } else {
+                            icon.setAttribute('data-lucide', 'menu');
+                        }
+                        if (window.lucide) {
+                            lucide.createIcons();
+                        }
+                    }
+                });
+
+                const mobileLinks = mobileMenu.querySelectorAll('a');
+                mobileLinks.forEach(link => {
+                    link.addEventListener('click', () => {
+                        mobileMenu.classList.remove('menu-open');
+                        const icon = mobileBtn.querySelector('i[data-lucide]');
+                        if (icon) {
+                            icon.setAttribute('data-lucide', 'menu');
+                            if (window.lucide) lucide.createIcons();
+                        }
+                    });
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (!mobileMenu.contains(e.target) && !mobileBtn.contains(e.target)) {
+                        mobileMenu.classList.remove('menu-open');
+                        const icon = mobileBtn.querySelector('i[data-lucide]');
+                        if (icon) {
+                            icon.setAttribute('data-lucide', 'menu');
+                            if (window.lucide) lucide.createIcons();
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>
